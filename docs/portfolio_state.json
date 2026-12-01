@@ -2,40 +2,90 @@
   "version": "v4_5layer_gemini_65",
   "created_at": "2026-11-22 16:22:01",
   "start_capital": 100000.0,
-  "cash": 100000.0,
+  "cash": 52582.72,
   "benchmark_0050_start_price": 84.45,
   "benchmark_0050_shares": 1181,
   "benchmark_0050_cash": 22.55,
-  "positions": {},
+  "positions": {
+    "2618": {
+      "name": "長榮航",
+      "sector": "航運航空",
+      "shares": 485,
+      "entry_price": 49.3,
+      "cost_twd": 23968.52,
+      "peak_price": 49.5,
+      "entry_date": "2026-12-01",
+      "last_price": 47.9,
+      "atr": 2.26
+    },
+    "2207": {
+      "name": "和泰車",
+      "sector": "傳產工業",
+      "shares": 43,
+      "entry_price": 544.0,
+      "cost_twd": 23448.76,
+      "peak_price": 544.0,
+      "entry_date": "2026-12-01",
+      "last_price": 528.0,
+      "atr": 21.27
+    }
+  },
   "pending_orders": [
     {
-      "action": "BUY",
-      "order_kind": "LIMIT_PULLBACK",
+      "action": "SELL",
+      "order_kind": "OCO_STOP_PROFIT",
       "code": "2618",
       "name": "長榮航",
       "sector": "航運航空",
       "shares": 485,
-      "limit_price": 49.3,
+      "limit_price": null,
       "sl_price": 45.85,
-      "tp_price": 57.1,
-      "reason": "RS +22.7%｜營收+22.6%｜PE 9.2｜法人-1978張",
-      "created_date": "2026-11-30"
+      "tp_price": 57.2,
+      "reason": "大戶投OCO：停損/移停 45.85｜停利 57.2",
+      "created_date": "2026-12-01"
     },
     {
-      "action": "BUY",
-      "order_kind": "LIMIT_PULLBACK",
+      "action": "SELL",
+      "order_kind": "OCO_STOP_PROFIT",
       "code": "2207",
       "name": "和泰車",
       "sector": "傳產工業",
       "shares": 43,
-      "limit_price": 556.0,
-      "sl_price": 520.0,
-      "tp_price": 625.0,
-      "reason": "RS +11.8%｜營收+4.8%｜PE 13.0｜法人+38張",
-      "created_date": "2026-11-30"
+      "limit_price": null,
+      "sl_price": 506.0,
+      "tp_price": 618.0,
+      "reason": "大戶投OCO：停損/移停 506.0｜停利 618.0",
+      "created_date": "2026-12-01"
     }
   ],
-  "trade_log": [],
+  "trade_log": [
+    {
+      "date": "2026-12-01",
+      "action": "BUY",
+      "code": "2618",
+      "name": "長榮航",
+      "sector": "航運航空",
+      "shares": 485,
+      "price": 49.3,
+      "fee_tax": 34.1,
+      "pnl": 0,
+      "ret_pct": 0.0,
+      "reason": "穿價2檔買進 49.3 成交 (低點 47.2 ≤ 49.2)"
+    },
+    {
+      "date": "2026-12-01",
+      "action": "BUY",
+      "code": "2207",
+      "name": "和泰車",
+      "sector": "傳產工業",
+      "shares": 43,
+      "price": 544.0,
+      "fee_tax": 33.4,
+      "pnl": 0,
+      "ret_pct": 0.0,
+      "reason": "穿價2檔買進 556.0 成交 (低點 522.0 ≤ 554.0)"
+    }
+  ],
   "equity_history": [
     {
       "date": "2026-11-20",
@@ -113,43 +163,54 @@
       "holdings_val": 0.0,
       "regime": "🟡 震盪警戒 (0050介於月季線間｜上限2檔｜v4五層+AI)",
       "summary": "今日無觸價成交｜已開出明日 2 筆掛單"
+    },
+    {
+      "date": "2026-12-01",
+      "total_equity": 98518.0,
+      "net_profit": -1482.0,
+      "return_pct": -1.48,
+      "bench_0050_equity": 115642.0,
+      "cash": 52583.0,
+      "holdings_val": 45936.0,
+      "regime": "🟡 震盪警戒 (0050介於月季線間｜上限2檔｜v4五層+AI)",
+      "summary": "穿價買進 長榮航(2618) 485股 @ 49.3; 穿價買進 和泰車(2207) 43股 @ 544.0"
     }
   ],
-  "last_run_date": "2026-11-30",
-  "last_run_time": "2026-11-30 07:02:48",
+  "last_run_date": "2026-12-01",
+  "last_run_time": "2026-12-01 07:57:49",
   "last_regime": "🟡 震盪警戒 (0050介於月季線間｜上限2檔｜v4五層+AI)",
-  "last_summary": "今日無觸價成交｜已開出明日 2 筆掛單",
+  "last_summary": "穿價買進 長榮航(2618) 485股 @ 49.3; 穿價買進 和泰車(2207) 43股 @ 544.0",
   "ai_briefing": {
-    "updated_date": "2026-11-30",
+    "updated_date": "2026-12-01",
     "engine": "量化摘要保底 (未設定 GEMINI_API_KEY 或連線逾時)",
-    "market_view": "目前大盤處於「🟡 震盪警戒 (0050介於月季線間｜上限2檔｜v4五層+AI)」，0050 收 96.9 元（20日線 95.41 / 60日線 105.01）。",
+    "market_view": "目前大盤處於「🟡 震盪警戒 (0050介於月季線間｜上限2檔｜v4五層+AI)」，0050 收 97.9 元（20日線 95.28 / 60日線 104.86）。",
     "top_picks": [
+      {
+        "code": "2049",
+        "name": "上銀",
+        "stance": "量化強勢",
+        "reason": "20日相對強度 +5.7%、月營收 +35.7%、外資+投信 +139張。",
+        "risk": "短線留意 RSI 54.6 與大盤波動風險。"
+      },
+      {
+        "code": "3661",
+        "name": "世芯-KY",
+        "stance": "量化強勢",
+        "reason": "20日相對強度 +37.4%、月營收 +515.8%、外資+投信 +602張。",
+        "risk": "短線留意 RSI 59.3 與大盤波動風險。"
+      },
       {
         "code": "2618",
         "name": "長榮航",
         "stance": "量化強勢",
-        "reason": "20日相對強度 +22.7%、月營收 +22.6%、外資+投信 -1978張。",
-        "risk": "短線留意 RSI 63.0 與大盤波動風險。"
-      },
-      {
-        "code": "2207",
-        "name": "和泰車",
-        "stance": "量化強勢",
-        "reason": "20日相對強度 +11.8%、月營收 +4.8%、外資+投信 +38張。",
-        "risk": "短線留意 RSI 60.4 與大盤波動風險。"
-      },
-      {
-        "code": "2412",
-        "name": "中華電",
-        "stance": "量化強勢",
-        "reason": "20日相對強度 +10.4%、月營收 +13.4%、外資+投信 -1507張。",
-        "risk": "短線留意 RSI 61.2 與大盤波動風險。"
+        "reason": "20日相對強度 +12.3%、月營收 +22.6%、外資+投信 +37474張。",
+        "risk": "短線留意 RSI 56.2 與大盤波動風險。"
       }
     ],
     "guru_tracker": [
       "2027美股怎麼布局？從橋水、富達、ARK10大機構最新13F報告看華爾街「聰明錢」資金流向｜豐雲學堂2026 年 11 月 - 永豐金證券",
       "橋水基金13F報告 前5大持股輝達和博通都入列、達里歐談AI泡沫示警一現象 - 財訊",
-      "陳冲看台灣二個經濟櫥窗爆「假象」 示警「巴菲特指數」全球第一「台股走偏鋒」 - Yahoo股市"
+      "中華電股價逆勢有撐！他封「台股波克夏」讚抗跌又會漲 網後悔：早知道不賣了 - FTNN新聞"
     ],
     "red_flag_codes": []
   }
