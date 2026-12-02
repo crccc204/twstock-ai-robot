@@ -15,8 +15,8 @@
       "cost_twd": 23968.52,
       "peak_price": 49.5,
       "entry_date": "2026-12-01",
-      "last_price": 47.15,
-      "atr": 2.17,
+      "last_price": 46.85,
+      "atr": 2.19,
       "book": "SWING"
     },
     "2207": {
@@ -27,8 +27,8 @@
       "cost_twd": 23448.76,
       "peak_price": 544.0,
       "entry_date": "2026-12-01",
-      "last_price": 527.0,
-      "atr": 20.04,
+      "last_price": 525.0,
+      "atr": 20.39,
       "book": "SWING"
     }
   },
@@ -43,8 +43,8 @@
       "shares": 485,
       "limit_price": null,
       "sl_price": 45.85,
-      "tp_price": 56.9,
-      "reason": "[短線波段] 大戶投OCO：停損/移停 45.85｜停利 56.9",
+      "tp_price": 57.0,
+      "reason": "[短線波段] 大戶投OCO：停損/移停 45.85｜停利 57.0",
       "created_date": "2026-12-02"
     },
     {
@@ -56,9 +56,23 @@
       "sector": "傳產工業",
       "shares": 43,
       "limit_price": null,
-      "sl_price": 508.0,
-      "tp_price": 614.0,
-      "reason": "[短線波段] 大戶投OCO：停損/移停 508.0｜停利 614.0",
+      "sl_price": 507.0,
+      "tp_price": 615.0,
+      "reason": "[短線波段] 大戶投OCO：停損/移停 507.0｜停利 615.0",
+      "created_date": "2026-12-02"
+    },
+    {
+      "action": "BUY",
+      "book": "CORE",
+      "order_kind": "LIMIT_PULLBACK",
+      "code": "2603",
+      "name": "長榮",
+      "sector": "航運航空",
+      "shares": 57,
+      "limit_price": 254.0,
+      "sl_price": 228.5,
+      "tp_price": null,
+      "reason": "[長線核心] RS -1.2%｜營收+96.1%｜PE 6.9｜法人-1110張",
       "created_date": "2026-12-02"
     }
   ],
@@ -181,62 +195,62 @@
     },
     {
       "date": "2026-12-02",
-      "total_equity": 98111.0,
-      "net_profit": -1889.0,
-      "return_pct": -1.89,
-      "bench_0050_equity": 116764.0,
+      "total_equity": 97880.0,
+      "net_profit": -2120.0,
+      "return_pct": -2.12,
+      "bench_0050_equity": 114934.0,
       "cash": 52583.0,
-      "holdings_val": 45529.0,
+      "holdings_val": 45297.0,
       "regime": "🟡 震盪警戒 (上限3檔：1長線+2波段｜半倉防守)",
-      "summary": "今日無觸價成交｜已開出明日 2 筆智慧掛單"
+      "summary": "今日無觸價成交｜已開出明日 3 筆智慧掛單"
     }
   ],
   "last_run_date": "2026-12-02",
-  "last_run_time": "2026-12-02 02:05:56",
+  "last_run_time": "2026-12-02 15:56:40 (台北)",
   "last_regime": "🟡 震盪警戒 (上限3檔：1長線+2波段｜半倉防守)",
-  "last_summary": "今日無觸價成交｜已開出明日 2 筆智慧掛單",
+  "last_summary": "今日無觸價成交｜已開出明日 3 筆智慧掛單",
   "ai_briefing": {
     "updated_date": "2026-12-02",
     "engine": "量化摘要保底 (未設定 GEMINI_API_KEY 或連線逾時)",
-    "market_view": "目前大盤處於「🟡 震盪警戒 (上限3檔：1長線+2波段｜半倉防守)」，0050 收 98.85 元（月線 95.32 / 季線 104.88）。",
+    "market_view": "目前大盤處於「🟡 震盪警戒 (上限3檔：1長線+2波段｜半倉防守)」，0050 收 97.3 元（月線 95.25 / 季線 104.85）。",
     "top_picks": [
       {
-        "code": "2454",
-        "name": "聯發科",
-        "horizon": "短線波段",
+        "code": "2603",
+        "name": "長榮",
+        "horizon": "長線核心",
         "stance": "量化強勢",
-        "reason": "RS +13.2%、月營收 --、外資+投信 +2138張。",
-        "risk": "留意 RSI 54.4 與大盤波動。"
-      },
-      {
-        "code": "2049",
-        "name": "上銀",
-        "horizon": "短線波段",
-        "stance": "量化強勢",
-        "reason": "RS +3.2%、月營收 --、外資+投信 +1545張。",
-        "risk": "留意 RSI 54.7 與大盤波動。"
+        "reason": "RS -1.2%、月營收 +96.1%、外資+投信 -1110張。",
+        "risk": "留意 RSI 52.6 與大盤波動。"
       },
       {
         "code": "2330",
         "name": "台積電",
         "horizon": "短線波段",
         "stance": "量化強勢",
-        "reason": "RS +4.6%、月營收 --、外資+投信 -1640張。",
-        "risk": "留意 RSI 55.0 與大盤波動。"
+        "reason": "RS +5.5%、月營收 +59.7%、外資+投信 -1640張。",
+        "risk": "留意 RSI 54.0 與大盤波動。"
       },
       {
-        "code": "2368",
-        "name": "金像電",
+        "code": "6285",
+        "name": "啟碁",
         "horizon": "短線波段",
         "stance": "量化強勢",
-        "reason": "RS +3.1%、月營收 --、外資+投信 -611張。",
-        "risk": "留意 RSI 51.0 與大盤波動。"
+        "reason": "RS +7.0%、月營收 +77.8%、外資+投信 -1304張。",
+        "risk": "留意 RSI 52.3 與大盤波動。"
+      },
+      {
+        "code": "3017",
+        "name": "奇鋐",
+        "horizon": "短線波段",
+        "stance": "量化強勢",
+        "reason": "RS +3.6%、月營收 +34.4%、外資+投信 -780張。",
+        "risk": "留意 RSI 50.4 與大盤波動。"
       }
     ],
     "guru_tracker": [
-      "股神謝幕／台股萬點股災後重讀巴菲特 股神留下3堂投資必修課 - 鏡週刊Mirror Media",
       "巴菲特逝世！哲哲淚謝「名言陪撐過台股低潮」：是真正多頭司令 - TVBS新聞",
-      "巴菲特當年買錯一檔股票，卻造就波克夏帝國 - 鉅亨網"
+      "股神謝幕／台股萬點股災後重讀巴菲特 股神留下3堂投資必修課 - 鏡週刊Mirror Media",
+      "真正的「多頭司令」是他！郭哲榮悲悼巴菲特：名言陪撐過台股低潮| 財經焦點 - 太報 TaiSounds"
     ],
     "red_flag_codes": []
   },
