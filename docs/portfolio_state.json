@@ -1,5 +1,5 @@
 {
-  "version": "v4_5layer_gemini_65",
+  "version": "v5_dual_book_6pos_gemini",
   "created_at": "2026-11-22 16:22:01",
   "start_capital": 100000.0,
   "cash": 52582.72,
@@ -15,8 +15,9 @@
       "cost_twd": 23968.52,
       "peak_price": 49.5,
       "entry_date": "2026-12-01",
-      "last_price": 47.9,
-      "atr": 2.26
+      "last_price": 47.15,
+      "atr": 2.17,
+      "book": "SWING"
     },
     "2207": {
       "name": "和泰車",
@@ -26,13 +27,15 @@
       "cost_twd": 23448.76,
       "peak_price": 544.0,
       "entry_date": "2026-12-01",
-      "last_price": 528.0,
-      "atr": 21.27
+      "last_price": 527.0,
+      "atr": 20.04,
+      "book": "SWING"
     }
   },
   "pending_orders": [
     {
       "action": "SELL",
+      "book": "SWING",
       "order_kind": "OCO_STOP_PROFIT",
       "code": "2618",
       "name": "長榮航",
@@ -40,22 +43,23 @@
       "shares": 485,
       "limit_price": null,
       "sl_price": 45.85,
-      "tp_price": 57.2,
-      "reason": "大戶投OCO：停損/移停 45.85｜停利 57.2",
-      "created_date": "2026-12-01"
+      "tp_price": 56.9,
+      "reason": "[短線波段] 大戶投OCO：停損/移停 45.85｜停利 56.9",
+      "created_date": "2026-12-02"
     },
     {
       "action": "SELL",
+      "book": "SWING",
       "order_kind": "OCO_STOP_PROFIT",
       "code": "2207",
       "name": "和泰車",
       "sector": "傳產工業",
       "shares": 43,
       "limit_price": null,
-      "sl_price": 506.0,
-      "tp_price": 618.0,
-      "reason": "大戶投OCO：停損/移停 506.0｜停利 618.0",
-      "created_date": "2026-12-01"
+      "sl_price": 508.0,
+      "tp_price": 614.0,
+      "reason": "[短線波段] 大戶投OCO：停損/移停 508.0｜停利 614.0",
+      "created_date": "2026-12-02"
     }
   ],
   "trade_log": [
@@ -174,44 +178,67 @@
       "holdings_val": 45936.0,
       "regime": "🟡 震盪警戒 (0050介於月季線間｜上限2檔｜v4五層+AI)",
       "summary": "穿價買進 長榮航(2618) 485股 @ 49.3; 穿價買進 和泰車(2207) 43股 @ 544.0"
+    },
+    {
+      "date": "2026-12-02",
+      "total_equity": 98111.0,
+      "net_profit": -1889.0,
+      "return_pct": -1.89,
+      "bench_0050_equity": 116764.0,
+      "cash": 52583.0,
+      "holdings_val": 45529.0,
+      "regime": "🟡 震盪警戒 (上限3檔：1長線+2波段｜半倉防守)",
+      "summary": "今日無觸價成交｜已開出明日 2 筆智慧掛單"
     }
   ],
-  "last_run_date": "2026-12-01",
-  "last_run_time": "2026-12-01 07:57:49",
-  "last_regime": "🟡 震盪警戒 (0050介於月季線間｜上限2檔｜v4五層+AI)",
-  "last_summary": "穿價買進 長榮航(2618) 485股 @ 49.3; 穿價買進 和泰車(2207) 43股 @ 544.0",
+  "last_run_date": "2026-12-02",
+  "last_run_time": "2026-12-02 02:05:56",
+  "last_regime": "🟡 震盪警戒 (上限3檔：1長線+2波段｜半倉防守)",
+  "last_summary": "今日無觸價成交｜已開出明日 2 筆智慧掛單",
   "ai_briefing": {
-    "updated_date": "2026-12-01",
+    "updated_date": "2026-12-02",
     "engine": "量化摘要保底 (未設定 GEMINI_API_KEY 或連線逾時)",
-    "market_view": "目前大盤處於「🟡 震盪警戒 (0050介於月季線間｜上限2檔｜v4五層+AI)」，0050 收 97.9 元（20日線 95.28 / 60日線 104.86）。",
+    "market_view": "目前大盤處於「🟡 震盪警戒 (上限3檔：1長線+2波段｜半倉防守)」，0050 收 98.85 元（月線 95.32 / 季線 104.88）。",
     "top_picks": [
+      {
+        "code": "2454",
+        "name": "聯發科",
+        "horizon": "短線波段",
+        "stance": "量化強勢",
+        "reason": "RS +13.2%、月營收 --、外資+投信 +2138張。",
+        "risk": "留意 RSI 54.4 與大盤波動。"
+      },
       {
         "code": "2049",
         "name": "上銀",
+        "horizon": "短線波段",
         "stance": "量化強勢",
-        "reason": "20日相對強度 +5.7%、月營收 +35.7%、外資+投信 +139張。",
-        "risk": "短線留意 RSI 54.6 與大盤波動風險。"
+        "reason": "RS +3.2%、月營收 --、外資+投信 +1545張。",
+        "risk": "留意 RSI 54.7 與大盤波動。"
       },
       {
-        "code": "3661",
-        "name": "世芯-KY",
+        "code": "2330",
+        "name": "台積電",
+        "horizon": "短線波段",
         "stance": "量化強勢",
-        "reason": "20日相對強度 +37.4%、月營收 +515.8%、外資+投信 +602張。",
-        "risk": "短線留意 RSI 59.3 與大盤波動風險。"
+        "reason": "RS +4.6%、月營收 --、外資+投信 -1640張。",
+        "risk": "留意 RSI 55.0 與大盤波動。"
       },
       {
-        "code": "2618",
-        "name": "長榮航",
+        "code": "2368",
+        "name": "金像電",
+        "horizon": "短線波段",
         "stance": "量化強勢",
-        "reason": "20日相對強度 +12.3%、月營收 +22.6%、外資+投信 +37474張。",
-        "risk": "短線留意 RSI 56.2 與大盤波動風險。"
+        "reason": "RS +3.1%、月營收 --、外資+投信 -611張。",
+        "risk": "留意 RSI 51.0 與大盤波動。"
       }
     ],
     "guru_tracker": [
-      "2027美股怎麼布局？從橋水、富達、ARK10大機構最新13F報告看華爾街「聰明錢」資金流向｜豐雲學堂2026 年 11 月 - 永豐金證券",
-      "橋水基金13F報告 前5大持股輝達和博通都入列、達里歐談AI泡沫示警一現象 - 財訊",
-      "中華電股價逆勢有撐！他封「台股波克夏」讚抗跌又會漲 網後悔：早知道不賣了 - FTNN新聞"
+      "股神謝幕／台股萬點股災後重讀巴菲特 股神留下3堂投資必修課 - 鏡週刊Mirror Media",
+      "巴菲特逝世！哲哲淚謝「名言陪撐過台股低潮」：是真正多頭司令 - TVBS新聞",
+      "巴菲特當年買錯一檔股票，卻造就波克夏帝國 - 鉅亨網"
     ],
     "red_flag_codes": []
-  }
+  },
+  "cooldowns": {}
 }
