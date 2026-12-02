@@ -413,6 +413,10 @@ def fetch_market_snapshot() -> Dict[str, dict]:
 
     snap: Dict[str, dict] = {}
 
+    taipei_tz = datetime.timezone(datetime.timedelta(hours=8))
+    now_tpe = datetime.datetime.now(taipei_tz)
+    market_closed_today = (now_tpe.hour > 13) or (now_tpe.hour == 13 and now_tpe.minute >= 35)
+
     def parse_df(code: str, df: pd.DataFrame):
         try:
             if df is None or df.empty:
@@ -420,6 +424,9 @@ def fetch_market_snapshot() -> Dict[str, dict]:
             if isinstance(df.columns, pd.MultiIndex):
                 df = df.droplevel(0, axis=1) if "Close" not in df.columns.get_level_values(0) else df.droplevel(1, axis=1)
             df = df[["Open", "High", "Low", "Close", "Volume"]].dropna()
+            # Intraday Guard: never treat an unfinished bar before 13:35 Taipei time as today's close!
+            if not market_closed_today and len(df) > 0 and df.index[-1].date() == now_tpe.date():
+                df = df.iloc[:-1]
             if len(df) < 62:
                 return
             c, h, l, o, v = df["Close"], df["High"], df["Low"], df["Open"], df["Volume"]
@@ -504,7 +511,18 @@ def run_daily_cycle(
 
     today = snap["0050"]["date"]
     last_d = state.get("last_run_date") or ""
-    if (not force) and last_d and today <= last_d:
+    taipei_tz = datetime.timezone(datetime.timedelta(hours=8))
+    now_tpe = datetime.datetime.now(taipei_tz)
+    # If an earlier run today happened accidentally before 13:35 (e.g. UTC < 05:35) and now is after 13:35, allow clean overwrite!
+    last_was_intraday = False
+    if last_d == today and state.get("last_run_time"):
+        try:
+            hhmm = str(state["last_run_time"])[11:16]
+            if (now_tpe.hour > 13 or (now_tpe.hour == 13 and now_tpe.minute >= 35)) and hhmm < "05:35":
+                last_was_intraday = True
+        except Exception:
+            pass
+    if (not force) and (not last_was_intraday) and last_d and today <= last_d:
         return {"status": "skipped", "message": f"略過舊/重複資料日 {today} (帳本最新已達 {last_d})。", "state": state}
 
     # Decrement active profit cooldowns by 1 trading day
@@ -870,7 +888,7 @@ def run_daily_cycle(
     state["equity_history"] = [dedup[d] for d in sorted(dedup.keys())]
 
     state["last_run_date"] = today
-    state["last_run_time"] = datetime.datetime.now().strftime("%Y-%m-%d %H:%M:%S")
+    state["last_run_time"] = datetime.datetime.now(datetime.timezone(datetime.timedelta(hours=8))).strftime("%Y-%m-%d %H:%M:%S (台北)")
     state["last_regime"] = regime_label
     state["last_summary"] = summary
     save_state(state)
