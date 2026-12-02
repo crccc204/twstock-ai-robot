@@ -54,7 +54,7 @@ SLIPPAGE = 0.001
 MAX_CORE_POS = 2          # 🏛️ 長線核心最多 2 檔 (每檔 ~15% = 30%)
 MAX_SWING_POS = 4         # ⚡ 短線波段最多 4 檔 (每檔 ~13.75% = 55%)
 MAX_TOTAL_POS = 6         # 合計最多 6 檔
-MAX_EXPOSURE_RATIO = 0.85 # 總曝險上限 85% (永遠保留 >= 15% 現金緩衝)
+MAX_EXPOSURE_RATIO = 0.95 # 總曝險上限 85% (永遠保留 >= 15% 現金緩衝)
 MAX_PER_SECTOR = 2        # 同產業最多 2 檔
 COOLDOWN_DAYS = 5         # 獲利出場後冷卻 5 個交易日
 
