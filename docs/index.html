@@ -5,8 +5,8 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-  <meta name="apple-mobile-web-app-title" content="10萬AI操盤v5" />
-  <title>台股 10 萬元 AI 雙帳本操盤 v5</title>
+  <meta name="apple-mobile-web-app-title" content="10萬AI操盤v7" />
+  <title>台股 10 萬元純主動 月營收動能 v7</title>
   <script src="https://cdn.tailwindcss.com/3.4.17"></script>
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
   <style>
@@ -21,9 +21,9 @@
     <div class="max-w-xl mx-auto space-y-2.5">
       <div class="flex items-center justify-between">
         <div class="flex items-center gap-2.5">
-          <div class="w-8 h-8 rounded-xl bg-gradient-to-br from-blue-500 to-purple-600 flex items-center justify-center text-white font-black text-xs shadow">v5</div>
+          <div class="w-8 h-8 rounded-xl bg-gradient-to-br from-blue-500 to-purple-600 flex items-center justify-center text-white font-black text-xs shadow">v7</div>
           <div>
-            <h1 class="text-sm font-extrabold text-white">10萬 AI 雙帳本操盤 (6檔分散)</h1>
+            <h1 class="text-sm font-extrabold text-white">10萬純主動 月營收動能 v7</h1>
             <p id="syncLine" class="text-[10px] text-slate-400 font-mono">載入雲端帳本中...</p>
           </div>
         </div>
@@ -64,7 +64,7 @@
       <!-- Tomorrow's Pending Smart Orders -->
       <section class="bg-gradient-to-br from-[#131d31] to-[#0f172a] border border-blue-500/40 rounded-2xl p-4 space-y-3 shadow-lg">
         <div class="flex items-center justify-between">
-          <h2 class="text-xs font-extrabold text-blue-300">🎫 明日大戶投智慧單 (買單≤-1%穿價)</h2>
+          <h2 class="text-xs font-extrabold text-blue-300">🎫 明日開盤買進 / OCO 移動防守清單</h2>
           <button type="button" id="copyAllOrdersBtn" class="px-2.5 py-1 rounded-lg bg-blue-600 hover:bg-blue-500 text-[10px] font-bold text-white">📋 複製掛單</button>
         </div>
         <div id="pendingOrdersWrap" class="space-y-2 text-xs"></div>
@@ -73,7 +73,7 @@
       <!-- Current Holdings (Core Long-Term + Short-Term Swing) -->
       <section class="space-y-2">
         <div class="flex items-center justify-between px-1">
-          <h2 class="text-xs font-bold text-white">💼 目前持股 (2長線＋4波段｜上限85%)</h2>
+          <h2 class="text-xs font-bold text-white">💼 目前純主動持股 (最多5檔｜上限95%)</h2>
           <span id="cashBadge" class="text-[11px] font-mono text-emerald-300">--</span>
         </div>
         <div id="holdingsWrap" class="space-y-2"></div>
@@ -218,7 +218,7 @@
             : `<span class="px-1.5 py-0.5 rounded bg-amber-500/20 text-amber-300 text-[9px] font-bold">⚡波段</span>`;
           const actCls = isBuy ? "bg-emerald-500/20 text-emerald-300 border-emerald-500/40" : "bg-red-500/20 text-red-300 border-red-500/40";
           const pLine = isBuy
-            ? `🟢 限價買 <strong class="text-white">${o.limit_price}</strong> (${o.shares}股)｜停損 ${o.sl_price}${o.tp_price ? ` / 停利 ${o.tp_price}` : ' / 長線不設上限'}`
+            ? `🟢 明日開盤買 (參考 <strong class="text-white">${o.limit_price}</strong>) (${o.shares}股)｜停損 ${o.sl_price}${o.tp_price ? ` / 停利 ${o.tp_price}` : ' / 長線不設上限'}`
             : (o.order_kind === "MARKET_OPEN"
                 ? `🔴 明日開盤市價賣出 <strong class="text-white">${o.shares}股</strong>`
                 : `🔴 OCO賣 (${o.shares}股)｜防守 <strong class="text-amber-300">${o.sl_price}</strong>${o.tp_price ? `｜停利 <strong class="text-red-300">${o.tp_price}</strong>` : '｜長線移動鎖利'}`);
@@ -344,7 +344,7 @@
       const lines = [`【台股 10萬 AI 雙帳本 v5｜明日大戶投掛單 (${STATE.last_run_date})】`];
       STATE.pending_orders.forEach(o => {
         const bk = o.book === "CORE" ? "[長線]" : "[波段]";
-        if (o.action === "BUY") lines.push(`• 🟢 ${bk}買進 ${o.name}(${o.code}) ${o.shares}股｜限價 ${o.limit_price}｜停損 ${o.sl_price}${o.tp_price ? ' / 停利 ' + o.tp_price : ''}`);
+        if (o.action === "BUY") lines.push(`• 🟢 開盤買進 ${o.name}(${o.code}) ${o.shares}股 (參考價 ${o.limit_price})｜停損 ${o.sl_price}${o.tp_price ? ' / 停利 ' + o.tp_price : ''}`);
         else lines.push(`• 🔴 ${bk}賣出 ${o.name}(${o.code}) ${o.shares}股｜${o.order_kind === 'MARKET_OPEN' ? '開盤市價出場' : `OCO 防守 ${o.sl_price}${o.tp_price ? ' / 停利 ' + o.tp_price : ''}`}`);
       });
       const txt = lines.join("\n");
