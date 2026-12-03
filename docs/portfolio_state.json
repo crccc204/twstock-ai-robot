@@ -1,5 +1,5 @@
 {
-  "version": "v5_dual_book_6pos_gemini",
+  "version": "v7_rev12m_6pos",
   "created_at": "2026-11-22 16:22:01",
   "start_capital": 100000.0,
   "cash": 52582.72,
@@ -17,7 +17,8 @@
       "entry_date": "2026-12-01",
       "last_price": 46.75,
       "atr": 2.1,
-      "book": "SWING"
+      "book": "SWING",
+      "sl_price": 44.35
     },
     "2207": {
       "name": "和泰車",
@@ -29,10 +30,124 @@
       "entry_date": "2026-12-01",
       "last_price": 517.0,
       "atr": 19.72,
-      "book": "SWING"
+      "book": "SWING",
+      "sl_price": 489.5
     }
   },
-  "pending_orders": [  ],
+  "pending_orders": [
+    {
+      "action": "SELL",
+      "book": "REV_12M_HIGH",
+      "order_kind": "MARKET_OPEN",
+      "code": "2618",
+      "name": "長榮航",
+      "sector": "航運航空",
+      "shares": 485,
+      "limit_price": 46.75,
+      "sl_price": null,
+      "tp_price": null,
+      "reason": "v7月頻換股汰弱｜明日開盤零股賣出",
+      "created_date": "2026-12-03"
+    },
+    {
+      "action": "SELL",
+      "book": "REV_12M_HIGH",
+      "order_kind": "MARKET_OPEN",
+      "code": "2207",
+      "name": "和泰車",
+      "sector": "傳產工業",
+      "shares": 43,
+      "limit_price": 517.0,
+      "sl_price": null,
+      "tp_price": null,
+      "reason": "v7月頻換股汰弱｜明日開盤零股賣出",
+      "created_date": "2026-12-03"
+    },
+    {
+      "action": "BUY",
+      "book": "REV_12M_HIGH",
+      "order_kind": "MARKET_OPEN",
+      "code": "2313",
+      "name": "華通",
+      "sector": "電子零組件",
+      "shares": 67,
+      "limit_price": 235.5,
+      "sl_price": 212.0,
+      "tp_price": null,
+      "reason": "[★營收創12月新高] 明日開盤買進｜3M/12M均營收 +15.0%｜YoY +24.7%｜5日均漲 +7.05%｜買進後掛大戶投停損 212.0",
+      "created_date": "2026-12-03"
+    },
+    {
+      "action": "BUY",
+      "book": "REV_12M_HIGH",
+      "order_kind": "MARKET_OPEN",
+      "code": "2367",
+      "name": "燿華",
+      "sector": "電子零組件",
+      "shares": 346,
+      "limit_price": 46.0,
+      "sl_price": 41.4,
+      "tp_price": null,
+      "reason": "[★營收創12月新高] 明日開盤買進｜3M/12M均營收 +11.1%｜YoY +21.3%｜5日均漲 +6.36%｜買進後掛大戶投停損 41.4",
+      "created_date": "2026-12-03"
+    },
+    {
+      "action": "BUY",
+      "book": "REV_12M_HIGH",
+      "order_kind": "MARKET_OPEN",
+      "code": "2464",
+      "name": "盟立",
+      "sector": "其他電子",
+      "shares": 88,
+      "limit_price": 180.0,
+      "sl_price": 162.0,
+      "tp_price": null,
+      "reason": "[★營收創12月新高] 明日開盤買進｜3M/12M均營收 +33.9%｜YoY +96.0%｜5日均漲 +5.00%｜買進後掛大戶投停損 162.0",
+      "created_date": "2026-12-03"
+    },
+    {
+      "action": "BUY",
+      "book": "REV_12M_HIGH",
+      "order_kind": "MARKET_OPEN",
+      "code": "3701",
+      "name": "大眾控",
+      "sector": "電腦週邊",
+      "shares": 238,
+      "limit_price": 66.8,
+      "sl_price": 60.1,
+      "tp_price": null,
+      "reason": "[★營收創12月新高] 明日開盤買進｜3M/12M均營收 +28.7%｜YoY +94.0%｜5日均漲 +4.95%｜買進後掛大戶投停損 60.1",
+      "created_date": "2026-12-03"
+    },
+    {
+      "action": "BUY",
+      "book": "REV_12M_HIGH",
+      "order_kind": "MARKET_OPEN",
+      "code": "3029",
+      "name": "零壹",
+      "sector": "資訊服務",
+      "shares": 115,
+      "limit_price": 138.0,
+      "sl_price": 124.0,
+      "tp_price": null,
+      "reason": "[★營收創12月新高] 明日開盤買進｜3M/12M均營收 +31.2%｜YoY +91.1%｜5日均漲 +4.57%｜買進後掛大戶投停損 124.0",
+      "created_date": "2026-12-03"
+    },
+    {
+      "action": "BUY",
+      "book": "REV_12M_HIGH",
+      "order_kind": "MARKET_OPEN",
+      "code": "4916",
+      "name": "事欣科",
+      "sector": "電腦週邊",
+      "shares": 141,
+      "limit_price": 112.5,
+      "sl_price": 101.0,
+      "tp_price": null,
+      "reason": "[★營收創12月新高] 明日開盤買進｜3M/12M均營收 +33.1%｜YoY +112.4%｜5日均漲 +4.54%｜買進後掛大戶投停損 101.0",
+      "created_date": "2026-12-03"
+    }
+  ],
   "trade_log": [
     {
       "date": "2026-12-01",
@@ -169,58 +284,67 @@
       "bench_0050_equity": 117178.0,
       "cash": 52583.0,
       "holdings_val": 44905.0,
-      "regime": "🟡 震盪警戒 (上限3檔：1長線+2波段｜半倉防守)",
-      "summary": "未穿價失效：長榮(2603) 限價 254.0 (需≤253.0，低點 254.0)"
+      "regime": "空頭警戒 (0050 99.2 < 半年線 104.5)",
+      "summary": "v7正式升級換股：已產出明日開盤 8 筆月營收創高換股單"
     }
   ],
-  "last_run_date": "2026-12-02",
-  "last_run_time": "2026-12-03 15:59:57 (台北)",
-  "last_regime": "🟡 震盪警戒 (上限3檔：1長線+2波段｜半倉防守)",
-  "last_summary": "未穿價失效：長榮(2603) 限價 254.0 (需≤253.0，低點 254.0)",
+  "last_run_date": "2026-12-03",
+  "last_run_time": "2026-12-03 17:54:41 (台北)",
+  "last_regime": "空頭警戒 (0050 99.2 < 半年線 104.5)",
+  "last_summary": "v7正式升級換股：已產出明日開盤 8 筆月營收創高換股單",
   "ai_briefing": {
     "updated_date": "2026-12-03",
-    "engine": "量化摘要保底 (未設定 GEMINI_API_KEY 或連線逾時)",
-    "market_view": "目前大盤處於「🟡 震盪警戒 (上限3檔：1長線+2波段｜半倉防守)」，0050 收 99.2 元（月線 95.24 / 季線 104.75）。",
+    "engine": "v7 官方月營收創12月新高動能 (6檔等權 / -10%停損)",
+    "market_view": "大盤狀態：空頭警戒 (0050 99.2 < 半年線 104.5)；今日依證交所官方月營收與三均線多頭濾網掃描前300大流動性個股。",
     "top_picks": [
       {
-        "code": "2603",
-        "name": "長榮",
-        "horizon": "長線/波段皆宜",
-        "stance": "量化強勢",
-        "reason": "RS +4.7%、月營收 +96.1%、外資+投信 -374張。",
-        "risk": "留意 RSI 60.6 與大盤波動。"
+        "code": "2313",
+        "name": "華通",
+        "horizon": "營收12月新高",
+        "stance": "優先名單",
+        "reason": "3月/12月均營收 +15.0%、年增 +24.7%、5日均漲幅 +7.05%。",
+        "risk": "嚴守買進價 -10% 停損智慧單。"
       },
       {
-        "code": "2330",
-        "name": "台積電",
-        "horizon": "短線波段",
-        "stance": "量化強勢",
-        "reason": "RS +4.0%、月營收 +59.7%、外資+投信 +5825張。",
-        "risk": "留意 RSI 54.4 與大盤波動。"
+        "code": "2367",
+        "name": "燿華",
+        "horizon": "營收12月新高",
+        "stance": "優先名單",
+        "reason": "3月/12月均營收 +11.1%、年增 +21.3%、5日均漲幅 +6.36%。",
+        "risk": "嚴守買進價 -10% 停損智慧單。"
       },
       {
-        "code": "2395",
-        "name": "研華",
-        "horizon": "短線波段",
-        "stance": "量化強勢",
-        "reason": "RS +7.7%、月營收 +88.4%、外資+投信 +191張。",
-        "risk": "留意 RSI 55.5 與大盤波動。"
+        "code": "2464",
+        "name": "盟立",
+        "horizon": "營收12月新高",
+        "stance": "優先名單",
+        "reason": "3月/12月均營收 +33.9%、年增 +96.0%、5日均漲幅 +5.00%。",
+        "risk": "嚴守買進價 -10% 停損智慧單。"
       },
       {
-        "code": "2301",
-        "name": "光寶科",
-        "horizon": "短線波段",
-        "stance": "量化強勢",
-        "reason": "RS +9.4%、月營收 +32.0%、外資+投信 +1683張。",
-        "risk": "留意 RSI 54.0 與大盤波動。"
+        "code": "3701",
+        "name": "大眾控",
+        "horizon": "營收12月新高",
+        "stance": "優先名單",
+        "reason": "3月/12月均營收 +28.7%、年增 +94.0%、5日均漲幅 +4.95%。",
+        "risk": "嚴守買進價 -10% 停損智慧單。"
+      },
+      {
+        "code": "3029",
+        "name": "零壹",
+        "horizon": "營收12月新高",
+        "stance": "優先名單",
+        "reason": "3月/12月均營收 +31.2%、年增 +91.1%、5日均漲幅 +4.57%。",
+        "risk": "嚴守買進價 -10% 停損智慧單。"
       }
     ],
     "guru_tracker": [
-      "巴菲特選股法挖出「16檔台股」！長榮配息估逾24元、殖利率上看9％ 宏碁、東陽也入列 - Yahoo股市",
-      "股神巴菲特賺很大精選16檔「價值投資股」 長榮、東陽都是選項- 日報 - 工商時報",
-      "台股神巴菲特謝幕！台股主流大洗牌! - 鉅亨網"
+      "三大法人買賣超 – 外資買超(2308)台達電、(2603)長榮，投信買超(2383)台光電、(2313)華通，法人合計買超526.47億元 - 永豐金證券",
+      "【即時新聞】台達電攻上漲停1235元單日貢獻大盤近97點，外資法人強力買盤推升！ - CMoney投資網誌",
+      "外資現貨買超363億元、期貨也作多 大盤收盤站上42K大關 - 鉅亨網"
     ],
     "red_flag_codes": []
   },
-  "cooldowns": {}
+  "cooldowns": {},
+  "last_rebal_month": "2026-12"
 }
