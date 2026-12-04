@@ -549,6 +549,8 @@ def score_revenue_candidates(
         sec = universe.get(code, {}).get("sector", "其他")
         if sec == "金融保險":
             continue
+        if "-創" in universe.get(code, {}).get("name", ""):
+            continue
         c = df["Close"].astype(float)
         v = df["Volume"].astype(float)
         cl = float(c.iloc[-1])
