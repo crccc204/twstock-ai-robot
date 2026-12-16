@@ -5,8 +5,8 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-  <meta name="apple-mobile-web-app-title" content="10萬AI操盤v7" />
-  <title>台股 10 萬元純主動 月營收動能 v7</title>
+  <meta name="apple-mobile-web-app-title" content="10萬AI雙策略" />
+  <title>台股 10 萬元純主動雙策略 v8 (U3 / U4 vs 0050)</title>
   <script src="https://cdn.tailwindcss.com/3.4.17"></script>
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
   <style>
@@ -16,24 +16,24 @@
 </head>
 <body class="min-h-screen bg-[#0b1120] text-slate-200 pb-20">
 
-  <!-- Clean Sticky Header + 2-Tab Segmented Switcher -->
+  <!-- Sticky Header + Top-Level Tabs -->
   <header class="sticky top-0 z-20 bg-[#0b1120]/95 backdrop-blur border-b border-slate-800 px-4 pt-3 pb-2.5">
     <div class="max-w-xl mx-auto space-y-2.5">
       <div class="flex items-center justify-between">
         <div class="flex items-center gap-2.5">
-          <div class="w-8 h-8 rounded-xl bg-gradient-to-br from-blue-500 to-purple-600 flex items-center justify-center text-white font-black text-xs shadow">v7</div>
+          <div class="w-8 h-8 rounded-xl bg-gradient-to-br from-emerald-500 via-blue-500 to-amber-500 flex items-center justify-center text-white font-black text-xs shadow">v8</div>
           <div>
-            <h1 class="text-sm font-extrabold text-white">10萬純主動 月營收動能 v7</h1>
+            <h1 class="text-sm font-extrabold text-white">10萬純主動雙策略 (U3 / U4)</h1>
             <p id="syncLine" class="text-[10px] text-slate-400 font-mono">載入雲端帳本中...</p>
           </div>
         </div>
         <button type="button" onclick="loadData()" class="px-2.5 py-1.5 rounded-xl bg-slate-800 text-xs text-slate-200 active:scale-95 transition">🔄</button>
       </div>
 
-      <!-- 2 Clean Tabs -->
+      <!-- Main Tabs -->
       <div class="grid grid-cols-2 gap-1.5 bg-slate-950 p-1 rounded-xl border border-slate-800">
         <button type="button" id="tabBtnStocks" onclick="switchTab('stocks')" class="py-1.5 rounded-lg text-xs font-bold bg-blue-600 text-white shadow transition">
-          📈 股票與交易
+          📈 雙策略與交易
         </button>
         <button type="button" id="tabBtnAi" onclick="switchTab('ai')" class="py-1.5 rounded-lg text-xs font-medium text-slate-400 hover:text-white transition">
           🧠 AI 分析與新聞
@@ -45,11 +45,11 @@
   <main class="max-w-xl mx-auto px-4 pt-4">
 
     <!-- =================================================================== -->
-    <!-- TAB 1: 📈 股票與交易 (Regime + KPIs + Orders + Holdings + Chart + Log) -->
+    <!-- TAB 1: 📈 雙策略與交易 (3-Line KPI + 3-Line Chart + U3/U4 雙摺頁)     -->
     <!-- =================================================================== -->
     <div id="pane_stocks" class="space-y-4">
 
-      <!-- Regime & Daily Status -->
+      <!-- Regime & Date -->
       <section class="bg-[#131d31] border border-slate-800 rounded-2xl p-3.5 space-y-1">
         <div class="flex items-center justify-between gap-2">
           <span id="regimeBadge" class="text-xs font-extrabold text-white">--</span>
@@ -58,77 +58,106 @@
         <p id="summaryLine" class="text-[11px] text-slate-400 leading-relaxed">--</p>
       </section>
 
-      <!-- KPI Cards -->
-      <section class="grid grid-cols-2 gap-3" id="kpiWrap"></section>
+      <!-- 3-Asset KPI Cards: U3 / U4 / 0050 -->
+      <section class="grid grid-cols-3 gap-2" id="kpiWrap"></section>
 
-      <!-- Tomorrow's Pending Smart Orders -->
-      <section class="bg-gradient-to-br from-[#131d31] to-[#0f172a] border border-blue-500/40 rounded-2xl p-4 space-y-3 shadow-lg">
-        <div class="flex items-center justify-between">
-          <h2 class="text-xs font-extrabold text-blue-300">🎫 明日開盤買進 / OCO 移動防守清單</h2>
-          <button type="button" id="copyAllOrdersBtn" class="px-2.5 py-1 rounded-lg bg-blue-600 hover:bg-blue-500 text-[10px] font-bold text-white">📋 複製掛單</button>
-        </div>
-        <div id="pendingOrdersWrap" class="space-y-2 text-xs"></div>
-      </section>
-
-      <!-- Current Holdings (Core Long-Term + Short-Term Swing) -->
-      <section class="space-y-2">
-        <div class="flex items-center justify-between px-1">
-          <h2 class="text-xs font-bold text-white">💼 目前純主動持股 (最多5檔｜上限95%)</h2>
-          <span id="cashBadge" class="text-[11px] font-mono text-emerald-300">--</span>
-        </div>
-        <div id="holdingsWrap" class="space-y-2"></div>
-      </section>
-
-      <!-- Daily Equity Curve -->
+      <!-- 3-Line Equity Curve (0050 + U3 + U4) -->
       <section class="bg-[#131d31] border border-slate-800 rounded-2xl p-4">
-        <div class="text-xs font-bold text-slate-200 mb-2">📈 總資產成長曲線 (AI vs. 同期 0050)</div>
-        <div class="relative h-48"><canvas id="eqChart"></canvas></div>
+        <div class="flex items-center justify-between mb-2">
+          <div class="text-xs font-bold text-slate-200">📈 總資產三線對決 (U3 vs. U4 vs. 0050)</div>
+          <span class="text-[10px] text-slate-400 font-mono">NT$100,000 起</span>
+        </div>
+        <div class="relative h-52"><canvas id="eqChart"></canvas></div>
       </section>
 
-      <!-- Verified Fill History -->
-      <section class="space-y-2">
-        <div class="flex items-center justify-between px-1">
-          <h2 class="text-xs font-bold text-white">📜 實盤穿價成交紀錄 (已扣稅費)</h2>
-          <span id="tradesCnt" class="text-[11px] font-mono text-slate-400">0 筆</span>
+      <!-- Dual Strategy Folder Tabs: U3 vs U4 -->
+      <section class="space-y-3">
+        <div class="grid grid-cols-2 gap-2 bg-slate-950 p-1.5 rounded-2xl border border-slate-800">
+          <button type="button" id="stratTabU3" onclick="switchStrategy('U3')"
+            class="py-2 px-2 rounded-xl text-xs font-extrabold bg-emerald-600 text-white shadow transition flex flex-col items-center">
+            <span>🚀 U3 積極複利</span>
+            <span class="text-[9px] font-normal opacity-90">再平衡 + 25日多頭補倉</span>
+          </button>
+          <button type="button" id="stratTabU4" onclick="switchStrategy('U4')"
+            class="py-2 px-2 rounded-xl text-xs font-bold text-slate-400 hover:text-white transition flex flex-col items-center">
+            <span>🛡️ U4 攻守平衡</span>
+            <span class="text-[9px] font-normal opacity-80">U3 + 空頭半年線半倉</span>
+          </button>
         </div>
-        <div id="tradesWrap" class="space-y-2"></div>
+
+        <!-- Active Strategy Folder Panel -->
+        <div id="strategyFolderWrap" class="space-y-4">
+          <!-- Strategy Status Banner -->
+          <div id="stratBanner" class="bg-[#131d31] border border-slate-800 rounded-2xl px-3.5 py-2.5 flex items-center justify-between text-[11px]">
+            <span id="stratDesc" class="text-slate-300">--</span>
+            <span id="stratCashBadge" class="font-mono text-emerald-300 shrink-0 ml-2">--</span>
+          </div>
+
+          <!-- 1. Tomorrow's Pending Orders -->
+          <div class="bg-gradient-to-br from-[#131d31] to-[#0f172a] border border-blue-500/40 rounded-2xl p-4 space-y-3 shadow-lg">
+            <div class="flex items-center justify-between gap-2">
+              <h2 id="ordersHeading" class="text-xs font-extrabold text-blue-300">🎫 明日開盤掛單清單</h2>
+              <button type="button" id="copyOrdersBtn" class="px-2.5 py-1 rounded-lg bg-blue-600 hover:bg-blue-500 text-[10px] font-bold text-white shrink-0">📋 複製掛單</button>
+            </div>
+            <div id="pendingOrdersWrap" class="space-y-2 text-xs"></div>
+          </div>
+
+          <!-- 2. Current Holdings -->
+          <div class="space-y-2">
+            <div class="flex items-center justify-between px-1">
+              <h2 id="holdingsHeading" class="text-xs font-bold text-white">💼 目前持股明細 (最多6檔｜預掛-10%停損)</h2>
+              <span id="holdingsCountBadge" class="text-[11px] font-mono text-slate-400">0 檔</span>
+            </div>
+            <div id="holdingsWrap" class="space-y-2"></div>
+          </div>
+
+          <!-- 3. Current Month Trade History (with toggle for all history) -->
+          <div class="space-y-2">
+            <div class="flex items-center justify-between px-1">
+              <h2 id="tradesHeading" class="text-xs font-bold text-white">📜 當月成交紀錄 (已扣稅費)</h2>
+              <div class="flex items-center gap-2">
+                <span id="tradesCnt" class="text-[11px] font-mono text-slate-400">0 筆</span>
+                <button type="button" id="toggleAllTradesBtn" onclick="toggleTradeScope()"
+                  class="text-[10px] px-2 py-0.5 rounded-lg bg-slate-800 text-slate-300 hover:text-white border border-slate-700">
+                  看全部
+                </button>
+              </div>
+            </div>
+            <div id="tradesWrap" class="space-y-2"></div>
+          </div>
+        </div>
       </section>
     </div>
 
     <!-- =================================================================== -->
-    <!-- TAB 2: 🧠 AI 分析與新聞 (Market View + Top 3-5 Picks + Gurus + Risk)  -->
+    <!-- TAB 2: 🧠 AI 分析與新聞                                              -->
     <!-- =================================================================== -->
     <div id="pane_ai" class="hidden space-y-4">
 
-      <!-- AI Market View -->
       <section class="bg-[#131d31] border border-purple-500/40 rounded-2xl p-4 space-y-2.5 shadow-lg">
         <div class="flex items-center justify-between gap-2">
           <h2 class="text-xs font-extrabold text-purple-300">🧠 今日盤勢與策略總評</h2>
           <span id="aiEngineTag" class="text-[10px] font-mono px-2 py-0.5 rounded-full bg-purple-500/15 text-purple-300 border border-purple-500/30">Gemini AI</span>
         </div>
-        <p id="aiMarketView" class="text-xs text-slate-200 leading-relaxed bg-slate-950/70 border border-slate-800 rounded-xl p-3">等待 v5 排程產出今日投研簡報...</p>
+        <p id="aiMarketView" class="text-xs text-slate-200 leading-relaxed bg-slate-950/70 border border-slate-800 rounded-xl p-3">等待排程產出今日投研簡報...</p>
       </section>
 
-      <!-- AI Top 3-5 Picks -->
       <section class="space-y-2">
-        <h2 class="text-xs font-bold text-white px-1">⭐ 65 檔精選 3–5 檔看好標的與理由</h2>
+        <h2 class="text-xs font-bold text-white px-1">⭐ 月營收創12月新高 精選標的與理由</h2>
         <div id="aiTopPicksWrap" class="space-y-2.5"></div>
       </section>
 
-      <!-- Global Gurus & Foreign Institutional Flows -->
       <section class="bg-[#131d31] border border-amber-500/30 rounded-2xl p-4 space-y-2">
-        <h2 class="text-xs font-extrabold text-amber-300">🌍 國際大佬 (巴菲特/13F) 與外資動向</h2>
+        <h2 class="text-xs font-extrabold text-amber-300">🌍 法人籌碼與市場焦點</h2>
         <ul id="aiGuruList" class="space-y-1.5 text-xs text-slate-300 list-disc pl-4 leading-relaxed"></ul>
       </section>
 
-      <!-- Active Cooldowns & v5 Risk Rules Status -->
       <section class="bg-[#131d31] border border-slate-800 rounded-2xl p-4 space-y-2 text-xs">
-        <h2 class="text-xs font-bold text-slate-200">🛡️ 風控狀態與冷卻名單</h2>
-        <div id="cooldownBox" class="text-[11px] text-slate-400">目前無獲利冷卻中標的。</div>
-        <div class="text-[10px] text-slate-500 pt-2 border-t border-slate-800 leading-relaxed">
-          • 🏛️ 長線核心（2檔・各15%）：站穩季線、PE≤25或殖利率≥3.5%、移動停利 -12% 不設上限。<br/>
-          • ⚡ 短線波段（4檔・各13.75%）：站穩月線、RS強於大盤、外資投信加分、停損 -7% / 停利 +3.5ATR。<br/>
-          • 🛡️ 總曝險上限 85%（保留 15% 現金）、同產業最多 2 檔、獲利出場冷卻 5 交易日。
+        <h2 class="text-xs font-bold text-slate-200">🛡️ v8 雙策略紀律規則（前一日盤後掛單・完全免盯盤）</h2>
+        <div class="text-[11px] text-slate-400 leading-relaxed space-y-1">
+          <div>• <strong class="text-emerald-300">U3 積極複利</strong>：每月 11 日月營收公告後等權再平衡（Top-6 營收12M新高＋三均線多頭），每月 25 日若大盤多頭（0050 &gt; 季線）且有停損空位則自動補滿。</div>
+          <div>• <strong class="text-amber-300">U4 攻守平衡</strong>：在 U3 基礎上，當大盤跌破半年線（0050 &lt; 120MA）時，11 日換股自動降為 50% 半倉防守，大幅收斂空頭回撤。</div>
+          <div>• <strong class="text-blue-300">執行與風控</strong>：所有買賣皆於前一日收盤後決策、隔日開盤零股成交；買進後即預掛大戶投 <code class="text-amber-300">-10%</code> 觸價停損智慧單，盤中免盯盤。</div>
         </div>
       </section>
     </div>
@@ -141,6 +170,8 @@
     let STATE = null;
     let CHART = null;
     let TOAST_T = null;
+    let ACTIVE_STRAT = "U4";   // 預設顯示攻守平衡 U4，一鍵切換 U3
+    let SHOW_ALL_TRADES = false;
 
     function toast(m) {
       const el = document.getElementById("toast");
@@ -161,6 +192,48 @@
         : "py-1.5 rounded-lg text-xs font-medium text-slate-400 hover:text-white transition";
     }
 
+    function switchStrategy(key) {
+      ACTIVE_STRAT = key;
+      SHOW_ALL_TRADES = false;
+      const isU3 = key === "U3";
+      document.getElementById("stratTabU3").className = isU3
+        ? "py-2 px-2 rounded-xl text-xs font-extrabold bg-emerald-600 text-white shadow transition flex flex-col items-center"
+        : "py-2 px-2 rounded-xl text-xs font-bold text-slate-400 hover:text-white transition flex flex-col items-center";
+      document.getElementById("stratTabU4").className = !isU3
+        ? "py-2 px-2 rounded-xl text-xs font-extrabold bg-amber-600 text-white shadow transition flex flex-col items-center"
+        : "py-2 px-2 rounded-xl text-xs font-bold text-slate-400 hover:text-white transition flex flex-col items-center";
+      if (STATE) renderStrategyFolder(STATE, ACTIVE_STRAT);
+    }
+
+    function toggleTradeScope() {
+      SHOW_ALL_TRADES = !SHOW_ALL_TRADES;
+      if (STATE) renderStrategyFolder(STATE, ACTIVE_STRAT);
+    }
+
+    function getStrategyBook(st, key) {
+      if (st.strategies && st.strategies[key]) return st.strategies[key];
+      // 向下相容舊版單帳本 JSON
+      return {
+        key,
+        label: key === "U3" ? "U3 積極複利版" : "U4 攻守平衡版",
+        desc: key === "U3" ? "月度11日等權再平衡 + 多頭25日空位補倉" : "U3 + 空頭半倉保護 (0050<半年線降為50%)",
+        cash: st.cash || 0,
+        positions: st.positions || {},
+        pending_orders: st.pending_orders || [],
+        trade_log: st.trade_log || [],
+        last_summary: st.last_summary || "",
+      };
+    }
+
+    function calcBookEquity(bk) {
+      let holdVal = 0;
+      Object.values(bk.positions || {}).forEach(p => {
+        holdVal += (p.shares || 0) * (p.last_price || p.entry_price || 0);
+      });
+      const cash = Number(bk.cash || 0);
+      return { totalEq: Math.round(cash + holdVal), holdVal: Math.round(holdVal), cash: Math.round(cash) };
+    }
+
     async function loadData() {
       try {
         const res = await fetch("./portfolio_state.json?t=" + Date.now(), { cache: "no-store" });
@@ -177,116 +250,67 @@
       document.getElementById("regimeBadge").textContent = st.last_regime || "尚未執行";
       document.getElementById("summaryLine").textContent = st.last_summary || "";
 
-      // KPIs
-      const posEntries = Object.entries(st.positions || {});
-      let holdVal = 0;
-      posEntries.forEach(([_, p]) => { holdVal += (p.shares || 0) * (p.last_price || p.entry_price || 0); });
-      const totalEq = Math.round((st.cash || 0) + holdVal);
       const startCap = st.start_capital || 100000;
-      const pnl = totalEq - startCap;
-      const retPct = ((totalEq / startCap - 1) * 100).toFixed(2);
       const hist = st.equity_history || [];
-      const benchEq = hist.length ? Math.round(hist[hist.length - 1].bench_0050_equity || startCap) : startCap;
-      const benchPct = ((benchEq / startCap - 1) * 100).toFixed(2);
-      const expPct = totalEq > 0 ? Math.round((holdVal / totalEq) * 100) : 0;
+      const bkU3 = getStrategyBook(st, "U3");
+      const bkU4 = getStrategyBook(st, "U4");
+      const eqU3 = calcBookEquity(bkU3).totalEq;
+      const eqU4 = calcBookEquity(bkU4).totalEq;
+      const eq50 = hist.length ? Math.round(hist[hist.length - 1].bench_0050_equity || startCap) : startCap;
 
-      document.getElementById("kpiWrap").innerHTML = `
-        <div class="bg-[#131d31] border border-slate-800 rounded-2xl p-3.5">
-          <div class="text-[10px] text-slate-400">💰 機器人總資產</div>
-          <div class="text-lg font-black font-mono text-white mt-0.5 tabular-nums">NT$${totalEq.toLocaleString()}</div>
-          <div class="text-xs font-mono font-bold ${pnlCol(pnl)}">${pnl >= 0 ? '+' : ''}${pnl.toLocaleString()} (${pnl >= 0 ? '+' : ''}${retPct}%)</div>
-        </div>
-        <div class="bg-[#131d31] border border-slate-800 rounded-2xl p-3.5">
-          <div class="text-[10px] text-slate-400">📊 同期 0050 對照</div>
-          <div class="text-lg font-black font-mono text-blue-300 mt-0.5 tabular-nums">NT$${benchEq.toLocaleString()}</div>
-          <div class="text-xs font-mono ${pnlCol(benchEq - startCap)}">${benchEq >= startCap ? '+' : ''}${benchPct}%｜曝險 ${expPct}%</div>
-        </div>
-      `;
-      document.getElementById("cashBadge").textContent = `現金 NT$${Math.round(st.cash || 0).toLocaleString()} (${100 - expPct}%)`;
-
-      // Pending Orders
-      const pend = st.pending_orders || [];
-      const pWrap = document.getElementById("pendingOrdersWrap");
-      if (pend.length === 0) {
-        pWrap.innerHTML = `<div class="bg-slate-950/70 border border-slate-800 rounded-xl p-3 text-slate-400 text-center">☕ 明日無須新掛單（空頭保護或尚無符合條件標的）。</div>`;
-      } else {
-        pWrap.innerHTML = pend.map(o => {
-          const isBuy = o.action === "BUY";
-          const isCore = o.book === "CORE";
-          const bkTag = isCore
-            ? `<span class="px-1.5 py-0.5 rounded bg-indigo-500/20 text-indigo-300 text-[9px] font-bold">🏛️長線</span>`
-            : `<span class="px-1.5 py-0.5 rounded bg-amber-500/20 text-amber-300 text-[9px] font-bold">⚡波段</span>`;
-          const actCls = isBuy ? "bg-emerald-500/20 text-emerald-300 border-emerald-500/40" : "bg-red-500/20 text-red-300 border-red-500/40";
-          const pLine = isBuy
-            ? `🟢 明日開盤買 (參考 <strong class="text-white">${o.limit_price}</strong>) (${o.shares}股)｜停損 ${o.sl_price}${o.tp_price ? ` / 停利 ${o.tp_price}` : ' / 長線不設上限'}`
-            : (o.order_kind === "MARKET_OPEN"
-                ? `🔴 明日開盤市價賣出 <strong class="text-white">${o.shares}股</strong>`
-                : `🔴 OCO賣 (${o.shares}股)｜防守 <strong class="text-amber-300">${o.sl_price}</strong>${o.tp_price ? `｜停利 <strong class="text-red-300">${o.tp_price}</strong>` : '｜長線移動鎖利'}`);
-          return `
-            <div class="bg-slate-950/85 border border-slate-800 rounded-xl p-3 space-y-1">
-              <div class="flex items-center gap-1.5 flex-wrap">
-                <span class="px-1.5 py-0.5 rounded border text-[10px] font-bold ${actCls}">${isBuy ? '買單' : '賣單'}</span>
-                ${bkTag}
-                <span class="font-bold text-white">${o.name}</span>
-                <span class="font-mono text-blue-400">${o.code}</span>
-                <span class="text-[10px] text-slate-400">${o.sector || ''}</span>
-              </div>
-              <div class="font-mono text-[11px] text-slate-200">${pLine}</div>
-              <div class="text-[10px] text-slate-400">${o.reason}</div>
-            </div>
-          `;
-        }).join("");
-      }
-
-      // Holdings
-      const hWrap = document.getElementById("holdingsWrap");
-      if (posEntries.length === 0) {
-        hWrap.innerHTML = `<div class="bg-[#131d31] border border-slate-800 rounded-xl p-4 text-center text-xs text-slate-500">目前空手持有現金</div>`;
-      } else {
-        hWrap.innerHTML = posEntries.map(([code, p]) => {
-          const mv = Math.round(p.shares * p.last_price);
-          const upnl = Math.round(mv - p.cost_twd);
-          const upct = ((mv / p.cost_twd - 1) * 100).toFixed(2);
-          const bkTag = p.book === "CORE"
-            ? `<span class="px-1.5 py-0.5 rounded bg-indigo-500/20 text-indigo-300 text-[9px] font-bold mr-1">🏛️長線</span>`
-            : `<span class="px-1.5 py-0.5 rounded bg-amber-500/20 text-amber-300 text-[9px] font-bold mr-1">⚡波段</span>`;
-          return `
-            <div class="bg-[#131d31] border border-slate-800 rounded-xl p-3 flex justify-between items-center text-xs">
-              <div>
-                <div class="font-bold text-white">${bkTag}${p.name} <span class="font-mono text-blue-400">${code}</span></div>
-                <div class="text-[10px] text-slate-400 font-mono mt-0.5">${p.shares}股｜成本 ${p.entry_price} (${p.entry_date})｜高點 ${p.peak_price}</div>
-              </div>
-              <div class="text-right font-mono">
-                <div class="font-black text-white">${p.last_price}</div>
-                <div class="text-[11px] font-bold ${pnlCol(upnl)}">${upnl >= 0 ? '+' : ''}${upnl.toLocaleString()} (${upnl >= 0 ? '+' : ''}${upct}%)</div>
-              </div>
-            </div>
-          `;
-        }).join("");
-      }
-
-      // Trades
-      const trades = (st.trade_log || []).slice().reverse().slice(0, 25);
-      document.getElementById("tradesCnt").textContent = `共 ${(st.trade_log || []).length} 筆`;
-      const tWrap = document.getElementById("tradesWrap");
-      if (trades.length === 0) {
-        tWrap.innerHTML = `<div class="bg-[#131d31] border border-slate-800 rounded-xl p-4 text-center text-xs text-slate-500">尚無成交紀錄</div>`;
-      } else {
-        tWrap.innerHTML = trades.map(t => `
-          <div class="bg-[#131d31] border border-slate-800 rounded-xl p-3 text-xs space-y-1">
-            <div class="flex justify-between">
-              <div><span class="px-1.5 py-0.5 rounded text-[10px] font-bold ${t.action === 'BUY' ? 'bg-red-500/20 text-red-300' : 'bg-emerald-500/20 text-emerald-300'}">${t.action === 'BUY' ? '買進' : '賣出'}</span> <strong class="text-white">${t.name} ${t.code}</strong> <span class="font-mono text-slate-400">${t.shares}股 @ ${t.price}</span></div>
-              <span class="font-mono text-[10px] text-slate-400">${t.date}</span>
-            </div>
-            <div class="flex justify-between text-[11px]">
-              <span class="text-slate-400">${t.reason}</span>
-              ${t.action === 'SELL' ? `<span class="font-mono font-bold ${pnlCol(t.pnl)}">${t.pnl >= 0 ? '+' : ''}${t.pnl.toLocaleString()} (${t.ret_pct >= 0 ? '+' : ''}${t.ret_pct}%)</span>` : `<span class="font-mono text-slate-500">費 -$${t.fee_tax}</span>`}
-            </div>
+      const card = (title, eq, borderCls, titleCls) => {
+        const pnl = eq - startCap;
+        const pct = ((eq / startCap - 1) * 100).toFixed(1);
+        return `
+          <div class="bg-[#131d31] border ${borderCls} rounded-2xl p-2.5">
+            <div class="text-[10px] font-bold ${titleCls} truncate">${title}</div>
+            <div class="text-sm font-black font-mono text-white mt-0.5 tabular-nums">$${eq.toLocaleString()}</div>
+            <div class="text-[10px] font-mono font-bold ${pnlCol(pnl)}">${pnl >= 0 ? '+' : ''}${pct}%</div>
           </div>
-        `).join("");
-      }
+        `;
+      };
 
-      // Tab 2: AI Briefing + Global Gurus + Cooldowns
+      document.getElementById("kpiWrap").innerHTML =
+        card("🚀 U3 積極複利", eqU3, "border-emerald-500/40", "text-emerald-300") +
+        card("🛡️ U4 攻守平衡", eqU4, "border-amber-500/40", "text-amber-300") +
+        card("📊 0050 對照", eq50, "border-blue-500/30", "text-blue-300");
+
+      // 3-Line Equity Chart (U3 + U4 + 0050)
+      const ctx = document.getElementById("eqChart").getContext("2d");
+      const labels = hist.length ? hist.map(h => h.date.slice(5)) : ["Day 0"];
+      const u3Vals = hist.length ? hist.map(h => h.u3_equity ?? h.total_equity) : [startCap];
+      const u4Vals = hist.length ? hist.map(h => h.u4_equity ?? h.total_equity) : [startCap];
+      const bVals  = hist.length ? hist.map(h => h.bench_0050_equity) : [startCap];
+
+      if (CHART) CHART.destroy();
+      CHART = new Chart(ctx, {
+        type: "line",
+        data: {
+          labels,
+          datasets: [
+            { label: "U3 積極複利", data: u3Vals, borderColor: "#10b981", backgroundColor: "rgba(16,185,129,0.08)", fill: false, borderWidth: 2.2, pointRadius: 2, tension: 0.25 },
+            { label: "U4 攻守平衡", data: u4Vals, borderColor: "#f59e0b", backgroundColor: "rgba(245,158,11,0.08)", fill: false, borderWidth: 2.2, pointRadius: 2, tension: 0.25 },
+            { label: "0050 對照",   data: bVals,  borderColor: "#60a5fa", borderDash: [5, 4], borderWidth: 1.8, pointRadius: 1.5, tension: 0.25 }
+          ]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          interaction: { mode: "index", intersect: false },
+          plugins: {
+            legend: { labels: { color: "#cbd5e1", boxWidth: 12, font: { size: 10 } } }
+          },
+          scales: {
+            x: { ticks: { color: "#94a3b8", font: { size: 9 } }, grid: { display: false } },
+            y: { ticks: { color: "#94a3b8", font: { size: 9 } }, grid: { color: "rgba(148,163,184,0.12)" } }
+          }
+        }
+      });
+
+      // Render active strategy folder (U3 or U4)
+      switchStrategy(ACTIVE_STRAT);
+
+      // Tab 2: AI Briefing
       const ai = st.ai_briefing;
       if (ai) {
         document.getElementById("aiEngineTag").textContent = ai.engine || "Gemini AI";
@@ -308,48 +332,126 @@
         const gurus = ai.guru_tracker || [];
         document.getElementById("aiGuruList").innerHTML = gurus.length
           ? gurus.map(g => `<li>${g}</li>`).join("")
-          : `<li>今日無重大國際大佬動向更新。</li>`;
+          : `<li>今日無重大市場焦點更新。</li>`;
       }
-
-      const cds = Object.entries(st.cooldowns || {});
-      document.getElementById("cooldownBox").innerHTML = cds.length
-        ? "目前獲利冷卻中（暫不重複買進）：" + cds.map(([c, d]) => `<span class="inline-block px-2 py-0.5 rounded bg-slate-800 text-amber-300 font-mono mr-1">${c} (剩${d}日)</span>`).join("")
-        : "目前無獲利冷卻中標的。";
-
-      // Chart
-      const ctx = document.getElementById("eqChart").getContext("2d");
-      const labels = hist.length ? hist.map(h => h.date.slice(5)) : ["Day 0"];
-      const rVals = hist.length ? hist.map(h => h.total_equity) : [startCap];
-      const bVals = hist.length ? hist.map(h => h.bench_0050_equity) : [startCap];
-      if (CHART) CHART.destroy();
-      CHART = new Chart(ctx, {
-        type: "line",
-        data: {
-          labels,
-          datasets: [
-            { label: "AI機器人", data: rVals, borderColor: "#10b981", backgroundColor: "rgba(16,185,129,0.12)", fill: true, borderWidth: 2, tension: 0.25 },
-            { label: "0050對照", data: bVals, borderColor: "#60a5fa", borderDash: [4, 4], borderWidth: 1.8, tension: 0.25 }
-          ]
-        },
-        options: {
-          responsive: true, maintainAspectRatio: false,
-          plugins: { legend: { labels: { color: "#cbd5e1", boxWidth: 10, font: { size: 10 } } } },
-          scales: { x: { ticks: { color: "#94a3b8", font: { size: 9 } }, grid: { display: false } }, y: { ticks: { color: "#94a3b8", font: { size: 9 } }, grid: { color: "rgba(148,163,184,0.12)" } } }
-        }
-      });
     }
 
-    document.getElementById("copyAllOrdersBtn").addEventListener("click", () => {
-      if (!STATE || !STATE.pending_orders || STATE.pending_orders.length === 0) { toast("明日沒有待掛單"); return; }
-      const lines = [`【台股 10萬 AI 雙帳本 v5｜明日大戶投掛單 (${STATE.last_run_date})】`];
-      STATE.pending_orders.forEach(o => {
-        const bk = o.book === "CORE" ? "[長線]" : "[波段]";
-        if (o.action === "BUY") lines.push(`• 🟢 開盤買進 ${o.name}(${o.code}) ${o.shares}股 (參考價 ${o.limit_price})｜停損 ${o.sl_price}${o.tp_price ? ' / 停利 ' + o.tp_price : ''}`);
-        else lines.push(`• 🔴 ${bk}賣出 ${o.name}(${o.code}) ${o.shares}股｜${o.order_kind === 'MARKET_OPEN' ? '開盤市價出場' : `OCO 防守 ${o.sl_price}${o.tp_price ? ' / 停利 ' + o.tp_price : ''}`}`);
+    function renderStrategyFolder(st, key) {
+      const bk = getStrategyBook(st, key);
+      const { totalEq, holdVal, cash } = calcBookEquity(bk);
+      const expPct = totalEq > 0 ? Math.round((holdVal / totalEq) * 100) : 0;
+      const accent = key === "U3" ? "text-emerald-300" : "text-amber-300";
+
+      document.getElementById("stratDesc").innerHTML = `<strong class="${accent}">${bk.label}</strong>｜${bk.desc || ''}`;
+      document.getElementById("stratCashBadge").textContent = `現金 $${cash.toLocaleString()} (${100 - expPct}%)`;
+      document.getElementById("ordersHeading").textContent = `🎫 ${key} 明日開盤掛單清單（盤後決定・免盯盤）`;
+      document.getElementById("holdingsHeading").textContent = `💼 ${key} 目前持股 (曝險 ${expPct}%)`;
+
+      // 1. Pending Orders
+      const pend = bk.pending_orders || [];
+      const pWrap = document.getElementById("pendingOrdersWrap");
+      if (pend.length === 0) {
+        pWrap.innerHTML = `<div class="bg-slate-950/70 border border-slate-800 rounded-xl p-3 text-slate-400 text-center">☕ ${key} 明日無須新掛單（等待 11 日換股或 25 日多頭補倉，既有持股維持預掛 -10% 停損智慧單）。</div>`;
+      } else {
+        pWrap.innerHTML = pend.map(o => {
+          const isBuy = o.action === "BUY";
+          const actCls = isBuy ? "bg-red-500/20 text-red-300 border-red-500/40" : "bg-emerald-500/20 text-emerald-300 border-emerald-500/40";
+          const pLine = isBuy
+            ? `🔴 明日開盤零股買進 <strong class="text-white">${o.shares}股</strong> (參考 ${o.limit_price})｜買後預掛停損 <strong class="text-amber-300">${o.sl_price}</strong>`
+            : `🟢 明日開盤零股賣出 <strong class="text-white">${o.shares}股</strong> (參考 ${o.limit_price})`;
+          return `
+            <div class="bg-slate-950/85 border border-slate-800 rounded-xl p-3 space-y-1">
+              <div class="flex items-center gap-1.5 flex-wrap">
+                <span class="px-1.5 py-0.5 rounded border text-[10px] font-bold ${actCls}">${isBuy ? '開盤買單' : '開盤賣單'}</span>
+                <span class="font-bold text-white">${o.name}</span>
+                <span class="font-mono text-blue-400">${o.code}</span>
+                <span class="text-[10px] text-slate-400">${o.sector || ''}</span>
+              </div>
+              <div class="font-mono text-[11px] text-slate-200">${pLine}</div>
+              <div class="text-[10px] text-slate-400">${o.reason}</div>
+            </div>
+          `;
+        }).join("");
+      }
+
+      // 2. Holdings
+      const posEntries = Object.entries(bk.positions || {});
+      document.getElementById("holdingsCountBadge").textContent = `${posEntries.length} / 6 檔`;
+      const hWrap = document.getElementById("holdingsWrap");
+      if (posEntries.length === 0) {
+        hWrap.innerHTML = `<div class="bg-[#131d31] border border-slate-800 rounded-xl p-4 text-center text-xs text-slate-500">目前空手持有現金</div>`;
+      } else {
+        hWrap.innerHTML = posEntries.map(([code, p]) => {
+          const mv = Math.round((p.shares || 0) * (p.last_price || p.entry_price || 0));
+          const cb = Number(p.cost_basis || p.cost_twd || (p.shares * p.entry_price) || 1);
+          const upnl = Math.round(mv - cb);
+          const upct = ((mv / cb - 1) * 100).toFixed(2);
+          return `
+            <div class="bg-[#131d31] border border-slate-800 rounded-xl p-3 flex justify-between items-center text-xs">
+              <div>
+                <div class="font-bold text-white">${p.name} <span class="font-mono text-blue-400">${code}</span> <span class="text-[10px] text-amber-300 font-mono ml-1">SL ${p.sl_price || '--'}</span></div>
+                <div class="text-[10px] text-slate-400 font-mono mt-0.5">${p.shares}股｜成本 ${p.entry_price} (${p.entry_date})｜高點 ${p.peak_price}</div>
+              </div>
+              <div class="text-right font-mono">
+                <div class="font-black text-white">${p.last_price}</div>
+                <div class="text-[11px] font-bold ${pnlCol(upnl)}">${upnl >= 0 ? '+' : ''}${upnl.toLocaleString()} (${upnl >= 0 ? '+' : ''}${upct}%)</div>
+              </div>
+            </div>
+          `;
+        }).join("");
+      }
+
+      // 3. Monthly Trades (default: current month of last_run_date)
+      const curYm = (st.last_run_date || "").slice(0, 7);
+      const allTrades = (bk.trade_log || []).slice().reverse();
+      const shownTrades = SHOW_ALL_TRADES
+        ? allTrades.slice(0, 50)
+        : allTrades.filter(t => (t.date || "").startsWith(curYm));
+
+      document.getElementById("tradesHeading").textContent = SHOW_ALL_TRADES
+        ? `📜 ${key} 全部成交紀錄 (已扣稅費)`
+        : `📜 ${key} 當月 (${curYm || '--'}) 成交紀錄`;
+      document.getElementById("tradesCnt").textContent = `${shownTrades.length} 筆`;
+      document.getElementById("toggleAllTradesBtn").textContent = SHOW_ALL_TRADES ? "只看當月" : `看全部(${allTrades.length})`;
+
+      const tWrap = document.getElementById("tradesWrap");
+      if (shownTrades.length === 0) {
+        tWrap.innerHTML = `<div class="bg-[#131d31] border border-slate-800 rounded-xl p-4 text-center text-xs text-slate-500">本月尚無成交紀錄</div>`;
+      } else {
+        tWrap.innerHTML = shownTrades.map(t => `
+          <div class="bg-[#131d31] border border-slate-800 rounded-xl p-3 text-xs space-y-1">
+            <div class="flex justify-between">
+              <div>
+                <span class="px-1.5 py-0.5 rounded text-[10px] font-bold ${t.action === 'BUY' ? 'bg-red-500/20 text-red-300' : 'bg-emerald-500/20 text-emerald-300'}">${t.action === 'BUY' ? '買進' : '賣出'}</span>
+                <strong class="text-white">${t.name} ${t.code}</strong>
+                <span class="font-mono text-slate-400">${t.shares}股 @ ${t.price}</span>
+              </div>
+              <span class="font-mono text-[10px] text-slate-400">${t.date}</span>
+            </div>
+            <div class="flex justify-between text-[11px] gap-2">
+              <span class="text-slate-400 truncate">${t.reason}</span>
+              ${t.action === 'SELL'
+                ? `<span class="font-mono font-bold shrink-0 ${pnlCol(t.pnl)}">${t.pnl >= 0 ? '+' : ''}${Number(t.pnl).toLocaleString()} (${t.ret_pct >= 0 ? '+' : ''}${t.ret_pct}%)</span>`
+                : `<span class="font-mono text-slate-500 shrink-0">費 -$${t.fee_tax}</span>`}
+            </div>
+          </div>
+        `).join("");
+      }
+    }
+
+    document.getElementById("copyOrdersBtn").addEventListener("click", () => {
+      if (!STATE) return;
+      const bk = getStrategyBook(STATE, ACTIVE_STRAT);
+      const pend = bk.pending_orders || [];
+      if (pend.length === 0) { toast(`${ACTIVE_STRAT} 明日沒有待掛單`); return; }
+      const lines = [`【台股 10萬 AI ${bk.label}｜明日開盤大戶投掛單 (${STATE.last_run_date})】`];
+      pend.forEach(o => {
+        if (o.action === "BUY") lines.push(`• 買進 ${o.name}(${o.code}) ${o.shares}股 (開盤零股｜參考 ${o.limit_price})｜買後預掛停損 ${o.sl_price}`);
+        else lines.push(`• 賣出 ${o.name}(${o.code}) ${o.shares}股 (開盤零股｜${o.reason})`);
       });
       const txt = lines.join("\n");
-      if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(txt).then(() => toast("已複製明日全部大戶投掛單！"));
-      else { const ta = document.createElement("textarea"); ta.value = txt; document.body.appendChild(ta); ta.select(); document.execCommand("copy"); document.body.removeChild(ta); toast("已複製明日全部大戶投掛單！"); }
+      if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(txt).then(() => toast(`已複製 ${ACTIVE_STRAT} 明日掛單！`));
+      else { const ta = document.createElement("textarea"); ta.value = txt; document.body.appendChild(ta); ta.select(); document.execCommand("copy"); document.body.removeChild(ta); toast(`已複製 ${ACTIVE_STRAT} 明日掛單！`); }
     });
 
     document.addEventListener("DOMContentLoaded", loadData);

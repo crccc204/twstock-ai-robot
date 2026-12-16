@@ -56,7 +56,7 @@ TRADES_CSV = os.path.join(DOCS_DIR, "trade_history.csv")
 EQUITY_CSV = os.path.join(DOCS_DIR, "daily_equity_log.csv")
 REV_CACHE_FILE = os.path.join(BASE_DIR, "tw_mops_rev_cache.pkl")
 
-ENGINE_VERSION = "v7_rev12m_6pos"
+ENGINE_VERSION = "v8_dual_u3_u4"
 START_CAPITAL = 100_000.0
 FEE_RATE = 0.001425
 TAX_STOCK = 0.003
@@ -466,7 +466,32 @@ def call_gemini_research_agent(trade_date: str, regime_label: str, top_cands: Li
     return fallback
 
 
+def _default_strategy_book(key: str, label: str, desc: str) -> dict:
+    return {
+        "key": key,
+        "label": label,
+        "desc": desc,
+        "cash": START_CAPITAL,
+        "positions": {},
+        "pending_orders": [],
+        "last_rebal_month": "",
+        "last_refill_month": "",
+        "trade_log": [],
+        "last_summary": f"{label} 帳本已就緒。",
+    }
+
+
 def default_state() -> dict:
+    u3 = _default_strategy_book(
+        "U3",
+        "U3 積極複利版",
+        "月度11日等權再平衡 + 多頭25日空位補倉 (0050>季線)",
+    )
+    u4 = _default_strategy_book(
+        "U4",
+        "U4 攻守平衡版",
+        "U3 + 空頭半倉保護 (0050<半年線降為50%)",
+    )
     return {
         "version": ENGINE_VERSION,
         "created_at": datetime.datetime.now(datetime.timezone(datetime.timedelta(hours=8))).strftime("%Y-%m-%d %H:%M:%S (台北)"),
@@ -478,14 +503,65 @@ def default_state() -> dict:
         "positions": {},
         "pending_orders": [],
         "last_rebal_month": "",
+        "strategies": {"U3": u3, "U4": u4},
         "ai_briefing": None,
         "trade_log": [],
         "equity_history": [],
         "last_run_date": "",
         "last_run_time": "",
         "last_regime": "尚未執行",
-        "last_summary": "v7 官方月營收創12個月新高動能引擎已就緒。",
+        "last_summary": "v8 雙策略模擬引擎 (U3 積極複利 + U4 攻守平衡) 已就緒。",
     }
+
+
+def _migrate_to_dual_strategies(st: dict) -> dict:
+    """無痛將既有單帳本 (v7) 狀態遷移至 U3 / U4 雙獨立模擬帳本，完整保留歷史曲線與紀錄。"""
+    import copy
+
+    if "strategies" not in st or not isinstance(st["strategies"], dict):
+        base_book = {
+            "cash": float(st.get("cash", START_CAPITAL)),
+            "positions": copy.deepcopy(st.get("positions", {})),
+            "pending_orders": copy.deepcopy(st.get("pending_orders", [])),
+            "last_rebal_month": st.get("last_rebal_month", ""),
+            "last_refill_month": "",
+            "trade_log": copy.deepcopy(st.get("trade_log", [])),
+            "last_summary": st.get("last_summary", ""),
+        }
+        st["strategies"] = {
+            "U3": {
+                "key": "U3",
+                "label": "U3 積極複利版",
+                "desc": "月度11日等權再平衡 + 多頭25日空位補倉 (0050>季線)",
+                **copy.deepcopy(base_book),
+            },
+            "U4": {
+                "key": "U4",
+                "label": "U4 攻守平衡版",
+                "desc": "U3 + 空頭半倉保護 (0050<半年線降為50%)",
+                **copy.deepcopy(base_book),
+            },
+        }
+    else:
+        for k, lbl, dsc in [
+            ("U3", "U3 積極複利版", "月度11日等權再平衡 + 多頭25日空位補倉 (0050>季線)"),
+            ("U4", "U4 攻守平衡版", "U3 + 空頭半倉保護 (0050<半年線降為50%)"),
+        ]:
+            if k not in st["strategies"]:
+                st["strategies"][k] = _default_strategy_book(k, lbl, dsc)
+            st["strategies"][k].setdefault("last_refill_month", "")
+            st["strategies"][k].setdefault("pending_orders", [])
+            st["strategies"][k].setdefault("trade_log", [])
+            st["strategies"][k].setdefault("positions", {})
+
+    # 歷史淨值補齊 u3_equity / u4_equity 確保三線折線圖從第一天無縫接軌
+    for e in st.get("equity_history", []):
+        eq = e.get("total_equity", START_CAPITAL)
+        e.setdefault("u3_equity", eq)
+        e.setdefault("u4_equity", eq)
+        e.setdefault("u3_return_pct", e.get("return_pct", 0.0))
+        e.setdefault("u4_return_pct", e.get("return_pct", 0.0))
+    return st
 
 
 def load_state() -> dict:
@@ -496,7 +572,7 @@ def load_state() -> dict:
         st.setdefault("pending_orders", [])
         st.setdefault("trade_log", [])
         st.setdefault("equity_history", [])
-        return st
+        return _migrate_to_dual_strategies(st)
     st = default_state()
     save_state(st)
     return st
@@ -513,7 +589,14 @@ def save_state(state: dict) -> None:
                 w.writerow({k: t.get(k, "") for k in w.fieldnames})
     if state.get("equity_history"):
         with open(EQUITY_CSV, "w", newline="", encoding="utf-8-sig") as f:
-            w = csv.DictWriter(f, fieldnames=["date", "total_equity", "net_profit", "return_pct", "bench_0050_equity", "cash", "holdings_val", "regime", "summary"])
+            w = csv.DictWriter(
+                f,
+                fieldnames=[
+                    "date", "total_equity", "u3_equity", "u4_equity",
+                    "net_profit", "return_pct", "u3_return_pct", "u4_return_pct",
+                    "bench_0050_equity", "cash", "holdings_val", "regime", "summary",
+                ],
+            )
             w.writeheader()
             for e in state["equity_history"]:
                 w.writerow({k: e.get(k, "") for k in w.fieldnames})
@@ -599,115 +682,134 @@ def score_revenue_candidates(
     return cands
 
 
-def run_daily_cycle(force: bool = False) -> dict:
-    state = load_state()
-    extra_codes = list(state.get("positions", {}).keys()) + [o["code"] for o in state.get("pending_orders", []) if o.get("code")]
-    universe = fetch_top300_universe(extra_codes=extra_codes)
-    df0050, stock_dfs = fetch_1y_market_data(universe)
-    if len(df0050) < 120:
-        return {"status": "error", "message": "無法下載 0050.TW 歷史行情"}
+def _run_single_strategy_day(
+    book: dict,
+    strategy_key: str,
+    bear_half: bool,
+    today_dt: pd.Timestamp,
+    today: str,
+    stock_dfs: Dict[str, pd.DataFrame],
+    ranked_cands: List[dict],
+    p0050_close: float,
+    m_ma60: float,
+    m_ma120: float,
+) -> dict:
+    """
+    執行單一策略帳本（U3 或 U4）的每日完整循環：
+      1. 執行前一日盤後排定的 T+1 Open 賣單 / 減碼單，再執行買單 / 加碼單 / 補倉單。
+      2. 檢查預掛 -10% 觸價停損智慧單（完全免盯盤）。
+      3. 收盤結算淨值，並判斷明日是否觸發：
+         - 每月 11 日：等權再平衡換股（U4 若 0050 < 120MA 則總倉位自動降為 50%）。
+         - 每月 25 日：多頭空位補倉（若持股 < 6 檔且 0050 > 60MA，補滿空位）。
+    """
+    events: List[str] = []
+    positions: Dict[str, dict] = book.get("positions", {})
+    cash = float(book.get("cash", START_CAPITAL))
+    pending = book.get("pending_orders", [])
+    trade_log: List[dict] = book.get("trade_log", [])
 
-    today_dt = pd.Timestamp(df0050.index[-1])
-    today = str(today_dt.date())
-    last_d = state.get("last_run_date", "")
-    if not force and last_d and today <= last_d:
-        return {"status": "skipped", "date": today, "message": f"最新交易日 {today} 已更新過（避免重複寫入）"}
-
-    # Update official monthly revenue cache
-    rev_df = load_and_update_revenue_cache(today_dt)
-    if len(rev_df) == 0:
-        return {"status": "error", "message": "無法取得證交所官方月營收資料"}
-
-    # Update 0050 Buy & Hold benchmark
-    p0050_open = float(df0050["Open"].iloc[-1])
-    p0050_close = float(df0050["Close"].iloc[-1])
-    if state.get("benchmark_0050_start_price") is None:
-        sh0 = int(START_CAPITAL // (p0050_open * (1.0 + SLIPPAGE + FEE_RATE)))
-        c0 = START_CAPITAL - sh0 * p0050_open * (1.0 + SLIPPAGE) - max(1.0, sh0 * p0050_open * FEE_RATE)
-        state["benchmark_0050_start_price"] = round(p0050_open, 2)
-        state["benchmark_0050_shares"] = sh0
-        state["benchmark_0050_cash"] = round(c0, 2)
-    bench_eq = round(float(state["benchmark_0050_cash"]) + int(state["benchmark_0050_shares"]) * p0050_close, 0)
-
-    # Market regime label (for display)
-    m_ma60 = float(df0050["Close"].rolling(60).mean().iloc[-1])
-    m_ma120 = float(df0050["Close"].rolling(120).mean().iloc[-1])
-    if p0050_close > m_ma60 and p0050_close > m_ma120:
-        regime_label = f"多頭排列 (0050 {p0050_close:.1f} > 季線/半年線)"
-    elif p0050_close > m_ma120:
-        regime_label = f"高檔震盪 (0050 {p0050_close:.1f} > 半年線 {m_ma120:.1f})"
-    else:
-        regime_label = f"空頭警戒 (0050 {p0050_close:.1f} < 半年線 {m_ma120:.1f})"
-
-    events = []
-    positions = state.get("positions", {})
-    cash = float(state.get("cash", START_CAPITAL))
-
-    # 1. Execute queued T+1 Open SELLs first, then BUYs
-    pending = state.get("pending_orders", [])
+    # 1. 執行昨日盤後排定的 T+1 Open 賣單（含全賣與等權再平衡減碼）
     for od in [o for o in pending if o.get("action") == "SELL"]:
         code = od["code"]
         if code not in positions or code not in stock_dfs:
             continue
         op = float(stock_dfs[code]["Open"].iloc[-1])
+        if not np.isfinite(op) or op <= 0.0:
+            continue
         pos = positions[code]
+        req_sh = int(od.get("shares", pos["shares"]))
+        sell_sh = min(req_sh, int(pos["shares"]))
+        if sell_sh <= 0:
+            continue
         exec_p = op * (1.0 - SLIPPAGE)
-        gross = exec_p * pos["shares"]
+        gross = exec_p * sell_sh
         fee_tax = max(1.0, gross * FEE_RATE) + gross * TAX_STOCK
         proc = gross - fee_tax
-        pnl = proc - float(pos.get("cost_basis", pos["entry_price"] * pos["shares"]))
-        ret_pct = (pnl / max(1.0, float(pos.get("cost_basis", pos["entry_price"] * pos["shares"])))) * 100.0
+        old_cb = float(pos.get("cost_basis", pos["entry_price"] * pos["shares"]))
+        avg_cost = old_cb / max(1, int(pos["shares"]))
+        sold_cost = avg_cost * sell_sh
+        pnl = proc - sold_cost
+        ret_pct = (pnl / max(1.0, sold_cost)) * 100.0
         cash += proc
-        state["trade_log"].append({
-            "date": today, "action": "SELL", "book": "REV_12M_HIGH",
+        trade_log.append({
+            "date": today, "action": "SELL", "book": strategy_key,
             "code": code, "name": pos.get("name", code), "sector": pos.get("sector", "其他"),
-            "shares": pos["shares"], "price": round(exec_p, 2), "fee_tax": round(fee_tax, 1),
+            "shares": sell_sh, "price": round(exec_p, 2), "fee_tax": round(fee_tax, 1),
             "pnl": round(pnl, 0), "ret_pct": round(ret_pct, 2), "reason": od.get("reason", "月頻換股賣出"),
         })
-        events.append(f"開盤賣出 {pos.get('name', code)}({code}) {pos['shares']}股 @{exec_p:.2f} ({ret_pct:+.1f}%)")
-        del positions[code]
+        events.append(f"開盤賣出 {pos.get('name', code)}({code}) {sell_sh}股 @{exec_p:.2f} ({ret_pct:+.1f}%)")
+        pos["shares"] = int(pos["shares"]) - sell_sh
+        pos["cost_basis"] = round(max(0.0, old_cb - sold_cost), 2)
+        if pos["shares"] <= 0:
+            del positions[code]
 
-    # Mark-to-market before buys
+    # 執行昨日盤後排定的 T+1 Open 買單（含新進、等權再平衡加碼、25日多頭空位補倉）
     cur_hold_open = sum(
         p["shares"] * float(stock_dfs[c]["Open"].iloc[-1])
         for c, p in positions.items() if c in stock_dfs
     )
     tot_eq_open = cash + cur_hold_open
-    slot_w = 0.985 / MAX_POSITIONS
 
     for od in [o for o in pending if o.get("action") == "BUY"]:
         code = od["code"]
-        if code in positions or code not in stock_dfs or len(positions) >= MAX_POSITIONS:
+        if code not in stock_dfs:
+            continue
+        is_add = code in positions
+        if (not is_add) and len(positions) >= MAX_POSITIONS:
             continue
         op = float(stock_dfs[code]["Open"].iloc[-1])
+        if not np.isfinite(op) or op <= 0.0:
+            continue
         exec_p = op * (1.0 + SLIPPAGE)
-        alloc = min(cash * 0.99, tot_eq_open * slot_w)
-        sh = int(alloc // (exec_p * (1.0 + FEE_RATE)))
+        req_sh = int(od.get("shares", 0))
+        scale = float(od.get("target_scale", 1.0))
+        slot_alloc = (tot_eq_open * 0.985 * scale) / MAX_POSITIONS
+        if req_sh > 0:
+            max_sh = int(max(0.0, cash - 1.0) // (exec_p * (1.0 + FEE_RATE)))
+            sh = min(req_sh, max_sh)
+        else:
+            alloc = min(cash * 0.99, slot_alloc)
+            sh = int(alloc // (exec_p * (1.0 + FEE_RATE)))
         if sh < 1:
             continue
         gross = exec_p * sh
         fee = max(1.0, gross * FEE_RATE)
         cost = gross + fee
-        if cost <= cash:
-            cash -= cost
+        while cost > cash and sh > 0:
+            sh -= 1
+            gross = exec_p * sh
+            fee = max(1.0, gross * FEE_RATE)
+            cost = gross + fee
+        if sh < 1:
+            continue
+        cash -= cost
+        cl_today = round(float(stock_dfs[code]["Close"].iloc[-1]), 2)
+        hi_today = round(float(stock_dfs[code]["High"].iloc[-1]), 2)
+        if is_add:
+            pos = positions[code]
+            pos["shares"] = int(pos["shares"]) + sh
+            pos["cost_basis"] = round(float(pos.get("cost_basis", 0.0)) + cost, 2)
+            pos["last_price"] = cl_today
+            pos["peak_price"] = round(max(float(pos.get("peak_price", hi_today)), hi_today), 2)
+            sl_p = pos["sl_price"]
+        else:
             sl_p = round_twse_tick(op * (1.0 - STOP_LOSS_PCT))
             positions[code] = {
                 "code": code, "name": od.get("name", code), "sector": od.get("sector", "其他"),
-                "book": "REV_12M_HIGH", "shares": sh, "entry_price": round(op, 2),
+                "book": strategy_key, "shares": sh, "entry_price": round(op, 2),
                 "cost_basis": round(cost, 2), "entry_date": today,
                 "sl_price": sl_p, "tp_price": None,
-                "last_price": round(float(stock_dfs[code]["Close"].iloc[-1]), 2),
-                "peak_price": round(float(stock_dfs[code]["High"].iloc[-1]), 2),
+                "last_price": cl_today, "peak_price": hi_today,
             }
-            state["trade_log"].append({
-                "date": today, "action": "BUY", "book": "REV_12M_HIGH",
-                "code": code, "name": od.get("name", code), "sector": od.get("sector", "其他"),
-                "shares": sh, "price": round(exec_p, 2), "fee_tax": round(fee, 1),
-                "pnl": 0, "ret_pct": 0.0, "reason": od.get("reason", "月營收創高開盤買進"),
-            })
-            events.append(f"開盤買進 {od.get('name', code)}({code}) {sh}股 @{exec_p:.2f} (停損 {sl_p})")
+        trade_log.append({
+            "date": today, "action": "BUY", "book": strategy_key,
+            "code": code, "name": od.get("name", code), "sector": od.get("sector", "其他"),
+            "shares": sh, "price": round(exec_p, 2), "fee_tax": round(fee, 1),
+            "pnl": 0, "ret_pct": 0.0, "reason": od.get("reason", "開盤買進"),
+        })
+        events.append(f"開盤{'加碼' if is_add else '買進'} {od.get('name', code)}({code}) {sh}股 @{exec_p:.2f} (停損 {sl_p})")
 
-    # 2. Daily -10% Hard Stop-Loss Check (intraday Low <= sl_price)
+    # 2. 預掛 -10% 停損智慧單檢查（無需盯盤）
     for code in list(positions.keys()):
         if code not in stock_dfs:
             continue
@@ -727,11 +829,12 @@ def run_daily_cycle(force: bool = False) -> dict:
             gross = exec_p * pos["shares"]
             fee_tax = max(1.0, gross * FEE_RATE) + gross * TAX_STOCK
             proc = gross - fee_tax
-            pnl = proc - float(pos.get("cost_basis", pos["entry_price"] * pos["shares"]))
-            ret_pct = (pnl / max(1.0, float(pos.get("cost_basis", pos["entry_price"] * pos["shares"])))) * 100.0
+            cb = float(pos.get("cost_basis", pos["entry_price"] * pos["shares"]))
+            pnl = proc - cb
+            ret_pct = (pnl / max(1.0, cb)) * 100.0
             cash += proc
-            state["trade_log"].append({
-                "date": today, "action": "SELL", "book": "REV_12M_HIGH",
+            trade_log.append({
+                "date": today, "action": "SELL", "book": strategy_key,
                 "code": code, "name": pos.get("name", code), "sector": pos.get("sector", "其他"),
                 "shares": pos["shares"], "price": round(exec_p, 2), "fee_tax": round(fee_tax, 1),
                 "pnl": round(pnl, 0), "ret_pct": round(ret_pct, 2), "reason": f"觸發 -10% 停損智慧單 ({sl_lvl})",
@@ -739,85 +842,241 @@ def run_daily_cycle(force: bool = False) -> dict:
             events.append(f"停損出場 {pos.get('name', code)}({code}) @{exec_p:.2f} ({ret_pct:+.1f}%)")
             del positions[code]
 
-    # 3. Score today's [R2] Monthly Revenue 12M-New-High Candidates
-    ranked_cands = score_revenue_candidates(today_dt, stock_dfs, rev_df, universe)
-    top6 = ranked_cands[:MAX_POSITIONS]
-    top6_set = {c["code"] for c in top6}
-
-    # Mark-to-market at today's close
+    # 3. 收盤淨值結算
     holdings_val = sum(
         p["shares"] * float(p.get("last_price", p["entry_price"]))
         for p in positions.values()
     )
     total_eq = round(cash + holdings_val, 0)
 
-    # 4. Trigger Monthly Rebalance on 11th+ of a new month OR immediately on first v7 upgrade!
+    # 4. 盤後決定明日開盤掛單：每月 11 日等權再平衡換股 OR 每月 25 日多頭空位補倉
+    top6 = ranked_cands[:MAX_POSITIONS]
+    top6_map = {c["code"]: c for c in top6}
     cur_ym = today[:7]
-    is_upgrade_day = (state.get("version") != ENGINE_VERSION)
-    is_monthly_11th = (today_dt.day >= 11) and (state.get("last_rebal_month", "") != cur_ym)
-    do_rebal = is_upgrade_day or is_monthly_11th
 
-    new_pending = []
-    if do_rebal and top6:
-        # Sell held stocks not in the new Top 6
-        est_cash_after_sell = cash
+    is_monthly_11th = (today_dt.day >= 11) and (book.get("last_rebal_month", "") != cur_ym)
+    is_mid_25th = (
+        (not is_monthly_11th)
+        and (today_dt.day >= 25)
+        and (book.get("last_refill_month", "") != cur_ym)
+        and (len(positions) < MAX_POSITIONS)
+        and (p0050_close > m_ma60)
+    )
+
+    is_bear = bear_half and (p0050_close < m_ma120)
+    target_scale = 0.5 if is_bear else 1.0
+    slot_alloc = (total_eq * 0.985 * target_scale) / MAX_POSITIONS
+
+    new_pending: List[dict] = []
+    if is_monthly_11th and top6:
+        # 計算每檔目標股數，續抱股亦做等權再平衡（差異 > 5% 才調整，避免無意義極小零股摩擦）
+        desired_sh: Dict[str, int] = {}
+        for c in top6:
+            est_p = float(c["close"])
+            sh = int(slot_alloc // (est_p * (1.0 + SLIPPAGE + FEE_RATE)))
+            if sh >= 1:
+                desired_sh[c["code"]] = sh
+
+        # 先開出全賣與減碼單
         for code, pos in positions.items():
-            if code not in top6_set:
-                est_p = float(pos.get("last_price", pos["entry_price"]))
-                est_cash_after_sell += est_p * pos["shares"] * (1.0 - FEE_RATE - TAX_STOCK)
+            cur_sh = int(pos["shares"])
+            des_sh = desired_sh.get(code, 0)
+            est_p = float(pos.get("last_price", pos["entry_price"]))
+            if des_sh == 0:
                 new_pending.append({
-                    "action": "SELL", "book": "REV_12M_HIGH", "order_kind": "MARKET_OPEN",
+                    "action": "SELL", "book": strategy_key, "order_kind": "MARKET_OPEN",
                     "code": code, "name": pos.get("name", code), "sector": pos.get("sector", "其他"),
-                    "shares": pos["shares"], "limit_price": round(est_p, 2),
-                    "sl_price": None, "tp_price": None,
-                    "reason": "v7月頻換股汰弱｜明日開盤零股賣出", "created_date": today,
+                    "shares": cur_sh, "limit_price": round(est_p, 2),
+                    "sl_price": None, "tp_price": None, "target_scale": target_scale,
+                    "reason": f"{strategy_key} 月頻換股汰弱｜明日開盤零股賣出", "created_date": today,
+                })
+            elif cur_sh - des_sh >= max(1, int(cur_sh * 0.05)):
+                diff = cur_sh - des_sh
+                new_pending.append({
+                    "action": "SELL", "book": strategy_key, "order_kind": "MARKET_OPEN",
+                    "code": code, "name": pos.get("name", code), "sector": pos.get("sector", "其他"),
+                    "shares": diff, "limit_price": round(est_p, 2),
+                    "sl_price": None, "tp_price": None, "target_scale": target_scale,
+                    "reason": f"{strategy_key} 等權再平衡減碼{'（空頭半倉）' if is_bear else ''}｜明日開盤零股賣出",
+                    "created_date": today,
                 })
 
-        # Queue T+1 Open BUYs for new entrants in Top 6
-        deployable = est_cash_after_sell
+        # 再開出新進與加碼單
         for c in top6:
-            if c["code"] in positions:
+            code = c["code"]
+            des_sh = desired_sh.get(code, 0)
+            cur_sh = int(positions[code]["shares"]) if code in positions else 0
+            if cur_sh == 0 and des_sh >= 1:
+                est_p = float(c["close"])
+                sl_est = round_twse_tick(est_p * (1.0 - STOP_LOSS_PCT))
+                tag = "★營收創12月新高" if c["is_new_high"] else "營收擴張"
+                bear_tag = "｜空頭半倉50%" if is_bear else ""
+                new_pending.append({
+                    "action": "BUY", "book": strategy_key, "order_kind": "MARKET_OPEN",
+                    "code": code, "name": c["name"], "sector": c["sector"],
+                    "shares": des_sh, "limit_price": est_p, "sl_price": sl_est, "tp_price": None,
+                    "target_scale": target_scale,
+                    "reason": f"[{tag}{bear_tag}] 明日開盤買進｜3M/12M均營收 {c['rev_3_12_pct']:+.1f}%｜5日均漲 {c['ret5_pct']:+.2f}%｜買後掛停損 {sl_est}",
+                    "created_date": today,
+                })
+            elif cur_sh > 0 and (des_sh - cur_sh) >= max(1, int(cur_sh * 0.05)):
+                diff = des_sh - cur_sh
+                est_p = float(c["close"])
+                sl_est = float(positions[code]["sl_price"])
+                new_pending.append({
+                    "action": "BUY", "book": strategy_key, "order_kind": "MARKET_OPEN",
+                    "code": code, "name": c["name"], "sector": c["sector"],
+                    "shares": diff, "limit_price": est_p, "sl_price": sl_est, "tp_price": None,
+                    "target_scale": target_scale,
+                    "reason": f"[{strategy_key} 等權再平衡加碼] 明日開盤補齊目標權重｜維持停損 {sl_est}",
+                    "created_date": today,
+                })
+
+        book["last_rebal_month"] = cur_ym
+        events.append(f"{cur_ym} 11日等權換股{'(空頭半倉)' if is_bear else ''}：已產出明日開盤 {len(new_pending)} 筆單")
+
+    elif is_mid_25th and top6:
+        # 25 日多頭空位補倉：不動既有持股，僅把停損空出的槽位補滿
+        open_slots = MAX_POSITIONS - len(positions)
+        added = 0
+        for c in top6:
+            if added >= open_slots:
+                break
+            code = c["code"]
+            if code in positions:
                 continue
             est_p = float(c["close"])
-            alloc = min(deployable * 0.99, total_eq * slot_w)
-            sh = int(alloc // (est_p * (1.0 + SLIPPAGE + FEE_RATE)))
+            sh = int(slot_alloc // (est_p * (1.0 + SLIPPAGE + FEE_RATE)))
             if sh < 1:
                 continue
-            deployable -= sh * est_p
             sl_est = round_twse_tick(est_p * (1.0 - STOP_LOSS_PCT))
             tag = "★營收創12月新高" if c["is_new_high"] else "營收擴張"
             new_pending.append({
-                "action": "BUY", "book": "REV_12M_HIGH", "order_kind": "MARKET_OPEN",
-                "code": c["code"], "name": c["name"], "sector": c["sector"],
+                "action": "BUY", "book": strategy_key, "order_kind": "MARKET_OPEN",
+                "code": code, "name": c["name"], "sector": c["sector"],
                 "shares": sh, "limit_price": est_p, "sl_price": sl_est, "tp_price": None,
-                "reason": f"[{tag}] 明日開盤買進｜3M/12M均營收 {c['rev_3_12_pct']:+.1f}%｜YoY {c['rev_yoy_pct']:+.1f}%｜5日均漲 {c['ret5_pct']:+.2f}%｜買進後掛大戶投停損 {sl_est}",
+                "target_scale": target_scale,
+                "reason": f"[25日多頭空位補倉｜{tag}] 明日開盤買進｜3M/12M均營收 {c['rev_3_12_pct']:+.1f}%｜買後掛停損 {sl_est}",
                 "created_date": today,
             })
-        state["last_rebal_month"] = cur_ym
-        if is_upgrade_day:
-            events.append(f"v7正式升級換股：已產出明日開盤 {len(new_pending)} 筆月營收創高換股單")
-        else:
-            events.append(f"{cur_ym} 月營收11日換股：已產出明日開盤 {len(new_pending)} 筆單")
+            added += 1
+        book["last_refill_month"] = cur_ym
+        if new_pending:
+            events.append(f"{cur_ym} 25日多頭補倉：已產出明日開盤 {len(new_pending)} 筆空位補倉單")
 
-    # 5. Daily Gemini AI Briefing (1 call/day)
+    # 寫回 book 狀態
+    book["cash"] = round(cash, 2)
+    book["positions"] = positions
+    book["pending_orders"] = new_pending
+    book["trade_log"] = trade_log
+    ret_pct = round((total_eq / START_CAPITAL - 1.0) * 100.0, 2)
+    if events:
+        book_summary = "；".join(events)
+    else:
+        if today_dt.day < 11 and book.get("last_rebal_month") != cur_ym:
+            hint = "待本月 11 日月營收公告後換股"
+        elif today_dt.day < 25 and len(positions) < MAX_POSITIONS:
+            hint = "持股未滿，待本月 25 日檢查多頭補倉（0050>季線才補）"
+        else:
+            hint = f"下次例行換股：次月 11 日（本月已完成 {book.get('last_rebal_month', '')}）"
+        book_summary = f"今日無換股與停損｜{hint}"
+    book["last_summary"] = book_summary
+
+    return {
+        "equity": total_eq,
+        "return_pct": ret_pct,
+        "cash": round(cash, 0),
+        "holdings_val": round(holdings_val, 0),
+        "summary": book_summary,
+    }
+
+
+def run_daily_cycle(force: bool = False) -> dict:
+    state = load_state()
+    extra_codes = set(state.get("positions", {}).keys())
+    for bk in state.get("strategies", {}).values():
+        extra_codes.update(bk.get("positions", {}).keys())
+        for o in bk.get("pending_orders", []):
+            if o.get("code"):
+                extra_codes.add(o["code"])
+
+    universe = fetch_top300_universe(extra_codes=sorted(extra_codes))
+    df0050, stock_dfs = fetch_1y_market_data(universe)
+    if len(df0050) < 120:
+        return {"status": "error", "message": "無法下載 0050.TW 歷史行情"}
+
+    today_dt = pd.Timestamp(df0050.index[-1])
+    today = str(today_dt.date())
+    last_d = state.get("last_run_date", "")
+    if not force and last_d and today <= last_d:
+        return {"status": "skipped", "date": today, "message": f"最新交易日 {today} 已更新過（避免重複寫入）"}
+
+    rev_df = load_and_update_revenue_cache(today_dt)
+    if len(rev_df) == 0:
+        return {"status": "error", "message": "無法取得證交所官方月營收資料"}
+
+    # 0050 買進持有基準
+    p0050_open = float(df0050["Open"].iloc[-1])
+    p0050_close = float(df0050["Close"].iloc[-1])
+    if state.get("benchmark_0050_start_price") is None:
+        sh0 = int(START_CAPITAL // (p0050_open * (1.0 + SLIPPAGE + FEE_RATE)))
+        c0 = START_CAPITAL - sh0 * p0050_open * (1.0 + SLIPPAGE) - max(1.0, sh0 * p0050_open * FEE_RATE)
+        state["benchmark_0050_start_price"] = round(p0050_open, 2)
+        state["benchmark_0050_shares"] = sh0
+        state["benchmark_0050_cash"] = round(c0, 2)
+    bench_eq = round(float(state["benchmark_0050_cash"]) + int(state["benchmark_0050_shares"]) * p0050_close, 0)
+
+    # 大盤多空狀態
+    m_ma60 = float(df0050["Close"].rolling(60).mean().iloc[-1])
+    m_ma120 = float(df0050["Close"].rolling(120).mean().iloc[-1])
+    if p0050_close > m_ma60 and p0050_close > m_ma120:
+        regime_label = f"多頭排列 (0050 {p0050_close:.1f} > 季線 {m_ma60:.1f} / 半年線 {m_ma120:.1f})"
+    elif p0050_close > m_ma120:
+        regime_label = f"高檔震盪 (0050 {p0050_close:.1f} > 半年線 {m_ma120:.1f})"
+    else:
+        regime_label = f"空頭警戒 (0050 {p0050_close:.1f} < 半年線 {m_ma120:.1f}｜U4半倉保護)"
+
+    # 計算今日月營收 12M 新高候選名單（U3 與 U4 共用同一零前瞻選股池）
+    ranked_cands = score_revenue_candidates(today_dt, stock_dfs, rev_df, universe)
+
+    # 同步運行 U3（積極複利）與 U4（攻守平衡）雙帳本
+    u3_res = _run_single_strategy_day(
+        state["strategies"]["U3"], "U3", False,
+        today_dt, today, stock_dfs, ranked_cands, p0050_close, m_ma60, m_ma120,
+    )
+    u4_res = _run_single_strategy_day(
+        state["strategies"]["U4"], "U4", True,
+        today_dt, today, stock_dfs, ranked_cands, p0050_close, m_ma60, m_ma120,
+    )
+
+    # 每日 Gemini AI 投研簡報 (1 call/day)
     guru_news = fetch_guru_news()
     ai_briefing = call_gemini_research_agent(today, regime_label, ranked_cands[:10], guru_news, os.environ.get("GEMINI_API_KEY", ""))
 
-    # Save state
+    # 頂層欄位同步指向 U4（向下相容舊 CSV/工具）
     state["version"] = ENGINE_VERSION
-    state["cash"] = round(cash, 2)
-    state["positions"] = positions
-    state["pending_orders"] = new_pending
+    state["cash"] = state["strategies"]["U4"]["cash"]
+    state["positions"] = state["strategies"]["U4"]["positions"]
+    state["pending_orders"] = state["strategies"]["U4"]["pending_orders"]
+    state["trade_log"] = state["strategies"]["U4"]["trade_log"]
+    state["last_rebal_month"] = state["strategies"]["U4"]["last_rebal_month"]
     state["ai_briefing"] = ai_briefing
-    net_profit = round(total_eq - START_CAPITAL, 0)
-    ret_pct = round((total_eq / START_CAPITAL - 1.0) * 100.0, 2)
-    next_rebal_hint = f"下次例行換股：次月 11 日（本月已完成 {state['last_rebal_month']}）" if state["last_rebal_month"] == cur_ym else "待本月 11 日月營收公告後換股"
-    summary = "；".join(events) if events else f"今日無換股與停損｜{next_rebal_hint}"
 
+    summary = f"U3: {u3_res['summary']} ｜ U4: {u4_res['summary']}"
     entry = {
-        "date": today, "total_equity": total_eq, "net_profit": net_profit, "return_pct": ret_pct,
-        "bench_0050_equity": bench_eq, "cash": round(cash, 0),
-        "holdings_val": round(holdings_val, 0), "regime": regime_label, "summary": summary,
+        "date": today,
+        "total_equity": u4_res["equity"],
+        "u3_equity": u3_res["equity"],
+        "u4_equity": u4_res["equity"],
+        "net_profit": round(u4_res["equity"] - START_CAPITAL, 0),
+        "return_pct": u4_res["return_pct"],
+        "u3_return_pct": u3_res["return_pct"],
+        "u4_return_pct": u4_res["return_pct"],
+        "bench_0050_equity": bench_eq,
+        "cash": u4_res["cash"],
+        "holdings_val": u4_res["holdings_val"],
+        "regime": regime_label,
+        "summary": summary,
     }
     dedup = {rec["date"]: rec for rec in state.get("equity_history", []) if rec.get("date")}
     dedup[today] = entry
